@@ -7,28 +7,29 @@ import { RegimeFiscalField } from './client-detail/RegimeFiscalField';
 
 interface ActifImmobilierFormProps {
   onAdd: (actif: Omit<ActifImmobilier, 'id' | 'color'>) => void;
+  initialValues?: Record<string, any> | null;
   onCancel: () => void;
   familyInfo: FamilyInfo;
   clientName: string;
 }
 
-export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName }: ActifImmobilierFormProps) {
-  const [type, setType] = useState<ActifImmobilierType>('Résidence principale');
-  const [name, setName] = useState('');
-  const [dateAcquisition, setDateAcquisition] = useState('');
-  const [prixAcquisition, setPrixAcquisition] = useState(0);
-  const [valeurActuelle, setValeurActuelle] = useState(0);
-  const [regimeFiscal, setRegimeFiscal] = useState<RegimeFiscal>('micro');
-  const [autresPrecision, setAutresPrecision] = useState('');
-  const [loyerAnnuel, setLoyerAnnuel] = useState(0);
+export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, initialValues }: ActifImmobilierFormProps) {
+  const [type, setType] = useState<ActifImmobilierType>(initialValues?.type ?? 'Résidence principale');
+  const [name, setName] = useState<string>(initialValues?.name ?? '');
+  const [dateAcquisition, setDateAcquisition] = useState<string>(initialValues?.dateAcquisition ?? '');
+  const [prixAcquisition, setPrixAcquisition] = useState<number>(initialValues?.prixAcquisition ?? 0);
+  const [valeurActuelle, setValeurActuelle] = useState<number>(initialValues?.valeurActuelle ?? initialValues?.value ?? 0);
+  const [regimeFiscal, setRegimeFiscal] = useState<RegimeFiscal>(initialValues?.regimeFiscal === 'réel' ? 'réel' : 'micro');
+  const [autresPrecision, setAutresPrecision] = useState<string>(initialValues?.autresPrecision ?? '');
+  const [loyerAnnuel, setLoyerAnnuel] = useState<number>(initialValues?.loyerAnnuel ?? 0);
   
   // 🆕 Champs pour la détention des biens
-  const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>('client');
-  const [natureAcquisition, setNatureAcquisition] = useState<'achat' | 'donation' | 'succession'>('achat');
-  const [beneficiaire, setBeneficiaire] = useState<'client' | 'conjoint'>('client');
+  const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>(initialValues?.proprietaire ?? 'client');
+  const [natureAcquisition, setNatureAcquisition] = useState<'achat' | 'donation' | 'succession'>(initialValues?.natureAcquisition ?? 'achat');
+  const [beneficiaire, setBeneficiaire] = useState<'client' | 'conjoint'>(initialValues?.beneficiaire ?? 'client');
   
   // 🆕 Régime fiscal immobilier
-  const [regimeFiscalImmobilier, setRegimeFiscalImmobilier] = useState<string>('aucun');
+  const [regimeFiscalImmobilier, setRegimeFiscalImmobilier] = useState<string>(initialValues?.regimeFiscal && initialValues.regimeFiscal !== 'micro' && initialValues.regimeFiscal !== 'réel' ? initialValues.regimeFiscal : 'aucun');
 
   const needsRegimeFiscal = type === 'Location meublée';
   const needsAutresPrecision = type === 'Autres';
@@ -78,7 +79,7 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName }:
   return (
     <div className="bg-white border border-purple-200 rounded-lg p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-lg font-semibold text-gray-900">Ajouter un actif immobilier</h4>
+        <h4 className="text-lg font-semibold text-gray-900">{initialValues ? 'Modifier' : 'Ajouter'} un actif immobilier</h4>
         <button
           onClick={onCancel}
           className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
@@ -193,7 +194,7 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName }:
           type="date"
           value={dateAcquisition}
           onChange={(e) => setDateAcquisition(e.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
+          className="block w-full appearance-none border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
         />
       </div>
 
@@ -261,7 +262,7 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName }:
           className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter</span>
+          <span>{initialValues ? 'Enregistrer' : 'Ajouter'}</span>
         </button>
       </div>
     </div>

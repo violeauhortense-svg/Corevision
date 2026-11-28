@@ -6,6 +6,7 @@ import { DetentionBiensFields } from './client-detail/DetentionBiensFields';
 
 interface ActifFinancierFormProps {
   onAdd: (actif: Omit<ActifFinancier, 'id' | 'color'>) => void;
+  initialValues?: Record<string, any> | null;
   onCancel: () => void;
   familyInfo: FamilyInfo;
   clientName: string;
@@ -17,18 +18,18 @@ const SUPPORTS_SANS_DATE = ['Livret A', 'LDDS', 'LEP', 'Livret jeune', 'Compte c
 // Liste des supports avec clause bénéficiaire
 const SUPPORTS_AVEC_CLAUSE = ['Assurance-vie', 'PER', 'PERCO'];
 
-export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: ActifFinancierFormProps) {
-  const [type, setType] = useState<ActifFinancierType>('Livret A');
-  const [name, setName] = useState('');
-  const [value, setValue] = useState(0);
-  const [dateOuverture, setDateOuverture] = useState('');
-  const [clauseBeneficiaire, setClauseBeneficiaire] = useState<ClauseBeneficiaire>('standard');
-  const [clausePersonnalisee, setClausePersonnalisee] = useState('');
+export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName, initialValues }: ActifFinancierFormProps) {
+  const [type, setType] = useState<ActifFinancierType>(initialValues?.type ?? 'Livret A');
+  const [name, setName] = useState<string>(initialValues?.name ?? '');
+  const [value, setValue] = useState<number>(initialValues?.value ?? 0);
+  const [dateOuverture, setDateOuverture] = useState<string>(initialValues?.dateOuverture ?? '');
+  const [clauseBeneficiaire, setClauseBeneficiaire] = useState<ClauseBeneficiaire>(initialValues?.clauseBeneficiaire ?? 'standard');
+  const [clausePersonnalisee, setClausePersonnalisee] = useState<string>(initialValues?.clausePersonnalisee ?? '');
   
   // 🆕 Champs pour la détention des biens
-  const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>('client');
-  const [natureAcquisition, setNatureAcquisition] = useState<'achat' | 'donation' | 'succession'>('achat');
-  const [beneficiaire, setBeneficiaire] = useState<'client' | 'conjoint'>('client');
+  const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>(initialValues?.proprietaire ?? 'client');
+  const [natureAcquisition, setNatureAcquisition] = useState<'achat' | 'donation' | 'succession'>(initialValues?.natureAcquisition ?? 'achat');
+  const [beneficiaire, setBeneficiaire] = useState<'client' | 'conjoint'>(initialValues?.beneficiaire ?? 'client');
 
   const needsDateOuverture = !SUPPORTS_SANS_DATE.includes(type);
   const needsClauseBeneficiaire = SUPPORTS_AVEC_CLAUSE.includes(type);
@@ -78,7 +79,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
   return (
     <div className="bg-white border border-blue-200 rounded-lg p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-lg font-semibold text-gray-900">Ajouter un actif financier</h4>
+        <h4 className="text-lg font-semibold text-gray-900">{initialValues ? 'Modifier' : 'Ajouter'} un actif financier</h4>
         <button
           onClick={onCancel}
           className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
@@ -154,7 +155,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
             type="date"
             value={dateOuverture}
             onChange={(e) => setDateOuverture(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
+            className="block w-full appearance-none border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
           />
         </div>
       )}
@@ -236,7 +237,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter</span>
+          <span>{initialValues ? 'Enregistrer' : 'Ajouter'}</span>
         </button>
       </div>
     </div>

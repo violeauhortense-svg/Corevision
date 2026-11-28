@@ -6,18 +6,19 @@ import { calculerDateFin, calculerCapitalRestantDu, calculerMensualite } from '.
 interface PassifFormProps {
   actifsImmobiliers: ActifImmobilier[];
   onAdd: (passif: Omit<Passif, 'id' | 'color'>) => void;
+  initialValues?: Record<string, any> | null;
   onCancel: () => void;
 }
 
-export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormProps) {
-  const [name, setName] = useState('');
-  const [type, setType] = useState<'immobilier' | 'lld' | 'consommation'>('immobilier');
-  const [linkedActifId, setLinkedActifId] = useState('');
-  const [capitalInitial, setCapitalInitial] = useState(0);
-  const [tauxEmprunt, setTauxEmprunt] = useState(0);
-  const [typeTaux, setTypeTaux] = useState<'fixe' | 'variable'>('fixe');
-  const [dateDebut, setDateDebut] = useState('');
-  const [nombreEcheances, setNombreEcheances] = useState(0);
+export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }: PassifFormProps) {
+  const [name, setName] = useState<string>(initialValues?.name ?? '');
+  const [type, setType] = useState<'immobilier' | 'lld' | 'consommation'>(initialValues?.typePassif ?? initialValues?.category ?? 'immobilier');
+  const [linkedActifId, setLinkedActifId] = useState<string>(initialValues?.linkedActifId ?? '');
+  const [capitalInitial, setCapitalInitial] = useState<number>(initialValues?.capitalInitial ?? 0);
+  const [tauxEmprunt, setTauxEmprunt] = useState<number>(initialValues?.tauxEmprunt ?? 0);
+  const [typeTaux, setTypeTaux] = useState<'fixe' | 'variable'>(initialValues?.typeTaux ?? 'fixe');
+  const [dateDebut, setDateDebut] = useState<string>(initialValues?.dateDebut ?? '');
+  const [nombreEcheances, setNombreEcheances] = useState<number>(initialValues?.nombreEcheances ?? 0);
 
   // Calculs automatiques
   const [dateFin, setDateFin] = useState('');
@@ -87,7 +88,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
   return (
     <div className="bg-white border border-red-200 rounded-lg p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-lg font-semibold text-gray-900">Ajouter un passif</h4>
+        <h4 className="text-lg font-semibold text-gray-900">{initialValues ? 'Modifier' : 'Ajouter'} un passif</h4>
         <button
           onClick={onCancel}
           className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
@@ -200,7 +201,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           type="date"
           value={dateDebut}
           onChange={(e) => setDateDebut(e.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
+          className="block w-full appearance-none border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -260,7 +261,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter</span>
+          <span>{initialValues ? 'Enregistrer' : 'Ajouter'}</span>
         </button>
       </div>
     </div>

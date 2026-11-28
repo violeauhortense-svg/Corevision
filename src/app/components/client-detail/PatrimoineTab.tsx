@@ -47,6 +47,8 @@ export function PatrimoineTab({
   const [showActifFinancierForm, setShowActifFinancierForm] = useState(false);
   const [showActifImmobilierForm, setShowActifImmobilierForm] = useState(false);
   const [showPassifForm, setShowPassifForm] = useState(false);
+  // Élément en cours de modification (null = ajout)
+  const [editing, setEditing] = useState<{ type: 'actif' | 'immobilier' | 'passif'; item: PatrimoineItem } | null>(null);
 
   // 🆕 États pour le patrimoine professionnel
   const [societes, setSocietes] = useState<PatrimoineItem[]>([]);
@@ -123,9 +125,19 @@ export function PatrimoineTab({
       dateOuverture: actif.dateOuverture,
       clauseBeneficiaire: actif.clauseBeneficiaire,
       clausePersonnalisee: actif.clausePersonnalisee,
+      proprietaire: actif.proprietaire,
+      natureAcquisition: actif.natureAcquisition,
+      beneficiaire: actif.beneficiaire,
       dateCreation: now,
       dateModification: now,
     };
+    if (editing?.type === 'actif') {
+      onUpdateActifs(actifsFinanciers.map(a => a.id === editing.item.id ? { ...newActif, id: a.id, dateCreation: a.dateCreation } : a));
+      setEditing(null);
+      setShowActifFinancierForm(false);
+      toast.success('Actif financier modifié !');
+      return;
+    }
     const updatedActifs = [...actifsFinanciers, newActif];
     onUpdateActifs(updatedActifs);
     setShowActifFinancierForm(false);
@@ -147,9 +159,19 @@ export function PatrimoineTab({
       regimeFiscal: actif.regimeFiscal,
       autresPrecision: actif.autresPrecision,
       loyerAnnuel: actif.loyerAnnuel,
+      proprietaire: actif.proprietaire,
+      natureAcquisition: actif.natureAcquisition,
+      beneficiaire: actif.beneficiaire,
       dateCreation: now,
       dateModification: now,
     };
+    if (editing?.type === 'immobilier') {
+      onUpdateImmobilier(immobilier.map(a => a.id === editing.item.id ? { ...newActif, id: a.id, dateCreation: a.dateCreation } : a));
+      setEditing(null);
+      setShowActifImmobilierForm(false);
+      toast.success('Actif immobilier modifié !');
+      return;
+    }
     const updatedImmobilier = [...immobilier, newActif];
     onUpdateImmobilier(updatedImmobilier);
     setShowActifImmobilierForm(false);
@@ -181,10 +203,25 @@ export function PatrimoineTab({
       dateCreation: now,
       dateModification: now,
     };
+    if (editing?.type === 'passif') {
+      onUpdatePassifs(passifs.map(p => p.id === editing.item.id ? { ...newPassif, id: p.id, dateCreation: p.dateCreation } : p));
+      setEditing(null);
+      setShowPassifForm(false);
+      toast.success('Passif modifié !');
+      return;
+    }
     const updatedPassifs = [...passifs, newPassif];
     onUpdatePassifs(updatedPassifs);
     setShowPassifForm(false);
     toast.success('Passif ajouté !');
+  };
+
+  // Ouvrir le formulaire pré-rempli pour modifier un élément
+  const startEdit = (item: PatrimoineItem, type: 'actif' | 'immobilier' | 'passif') => {
+    setEditing({ type, item });
+    if (type === 'actif') setShowActifFinancierForm(true);
+    if (type === 'immobilier') setShowActifImmobilierForm(true);
+    if (type === 'passif') setShowPassifForm(true);
   };
 
   // Supprimer un élément
@@ -292,6 +329,13 @@ export function PatrimoineTab({
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-gray-900">{formatAmount(item.value)}</span>
+                    <button
+                      onClick={() => startEdit(item, type)}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      title="Modifier"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
                     <button
                       onClick={() => handleDeleteItem(item, type)}
                       className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -446,7 +490,7 @@ export function PatrimoineTab({
             'border-blue-200',
             'actif',
             categoriesActifs,
-            () => setShowActifFinancierForm(true)
+            () => { setEditing(null); setShowActifFinancierForm(true); }
           )}
 
           {/* Section Immobilier */}
@@ -458,7 +502,7 @@ export function PatrimoineTab({
             'border-green-200',
             'immobilier',
             categoriesImmobilier,
-            () => setShowActifImmobilierForm(true)
+            () => { setEditing(null); setShowActifImmobilierForm(true); }
           )}
 
           {/* Section Passifs */}
@@ -470,7 +514,7 @@ export function PatrimoineTab({
             'border-red-200',
             'passif',
             categoriesPassifs,
-            () => setShowPassifForm(true)
+            () => { setEditing(null); setShowPassifForm(true); }
           )}
         </div>
       )}
@@ -491,7 +535,7 @@ export function PatrimoineTab({
           <div className="w-full max-w-2xl">
             <ActifFinancierForm
               onAdd={handleAddActifFinancier}
-              onCancel={() => setShowActifFinancierForm(false)}
+              onCancel={() => { setShowActifFinancierForm(false); setEditing(null); }} initialValues={editing?.type === 'actif' ? editing.item : null}
               familyInfo={familyInfo || { spouse: null, children: [], maritalStatus: 'Célibataire' }}
               clientName={clientData ? `${clientData.firstName || ''} ${clientData.lastName || ''}`.trim() : 'Client'}
             />
@@ -505,7 +549,7 @@ export function PatrimoineTab({
           <div className="w-full max-w-2xl">
             <ActifImmobilierForm
               onAdd={handleAddActifImmobilier}
-              onCancel={() => setShowActifImmobilierForm(false)}
+              onCancel={() => { setShowActifImmobilierForm(false); setEditing(null); }} initialValues={editing?.type === 'immobilier' ? editing.item : null}
               familyInfo={familyInfo || { spouse: null }}
               clientName={clientData?.nom ? `${clientData.prenom || ''} ${clientData.nom}`.trim() : 'Client'}
             />
@@ -520,7 +564,7 @@ export function PatrimoineTab({
             <PassifForm
               actifsImmobiliers={actifsImmobiliersForPassif}
               onAdd={handleAddPassif}
-              onCancel={() => setShowPassifForm(false)}
+              onCancel={() => { setShowPassifForm(false); setEditing(null); }} initialValues={editing?.type === 'passif' ? editing.item : null}
             />
           </div>
         </div>
