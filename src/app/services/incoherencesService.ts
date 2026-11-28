@@ -96,11 +96,7 @@ const API_BASE_URL = `${apiBaseUrl}/api`;
 class IncoherencesServiceClass {
   private async getAccessToken(): Promise<string | null> {
     try {
-      const { supabase } = await import('../utils/api/client');
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      return session?.access_token || null;
+      return localStorage.getItem('auth_token') || null;
     } catch {
       return null;
     }

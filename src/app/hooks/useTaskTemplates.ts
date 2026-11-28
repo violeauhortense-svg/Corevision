@@ -146,7 +146,7 @@ export function useTaskTemplates() {
       
       // Corriger les tâches Audit patrimonial qui sont au mauvais endroit (pas en R1)
       // ⚠️ CORRECTION : Au lieu de supprimer, on corrige le stage
-      if (auditOnlyTasks.includes(task.title) && task.stage && task.stage !== 'R1') {
+      if (auditOnlyTasks.includes(task.title) && task.stage && (task.stage as string) !== 'R1') {
         hasChanges = true;
         try {
           const correctedTask = { ...task, stage: 'R1' as PipelineStage };
@@ -160,7 +160,7 @@ export function useTaskTemplates() {
       
       // Corriger les tâches qui doivent être en R1 (Audit patrimonial)
       // ⚠️ CORRECTION : Au lieu de supprimer, on corrige le stage
-      if (auditReceptionTasks.includes(task.title) && task.stage && task.stage !== 'R1') {
+      if (auditReceptionTasks.includes(task.title) && task.stage && (task.stage as string) !== 'R1') {
         hasChanges = true;
         try {
           const correctedTask = { ...task, stage: 'R1' as PipelineStage };
@@ -272,7 +272,7 @@ export function useTaskTemplates() {
     // Ajouter les tâches manquantes pour le stage actuel
     for (let i = 0; i < missingTemplates.length; i++) {
       const templateTitle = missingTemplates[i];
-      const isFirstTaskR0 = clientStatus === 'R0' && i === 0 && templateTitle === 'Enregistrement du prospect';
+      const isFirstTaskR0 = (clientStatus as string) === 'R0' && i === 0 && templateTitle === 'Enregistrement du prospect';
       
       const taskData = {
         titre: templateTitle,

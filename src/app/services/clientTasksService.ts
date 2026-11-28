@@ -24,7 +24,7 @@ export const STATUSES = [
   'Arbitrage',
 ];
 
-export function normalizedClientStatus(client: Pick<Client, 'statusOuvert' | 'status'>): string {
+export function normalizedClientStatus(client: { statusOuvert?: string; status?: string }): string {
   const raw = client.statusOuvert || client.status || 'Prospect';
   // "Terminé" n'est pas un statut du pipeline (pas de bloc de tâches) -
   // sans ce cas particulier, il serait introuvable dans STATUSES et
@@ -111,7 +111,7 @@ export async function getAllOpenClientTasks(): Promise<OpenClientTask[]> {
         title: def.title,
         description: def.description,
         completed,
-        status: taskStatus,
+        status: taskStatus as OpenClientTask['status'],
         clientId: client.id,
         clientName,
         clientStatus: status,

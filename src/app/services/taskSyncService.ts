@@ -48,9 +48,7 @@ export const taskSyncService = {
       const key = `todo_client_tasks_${userId}`;
 
       // Filtrer les tâches ouvertes/en cours (exclure les complétées)
-      const openTasks = tasks.filter(task =>
-        task.completed !== true && task.completed !== 'Terminé'
-      );
+      const openTasks = tasks.filter(task => task.completed !== true);
 
 
       localStorage.setItem(key, JSON.stringify(openTasks));

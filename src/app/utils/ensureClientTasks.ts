@@ -6,7 +6,8 @@
 import type { PipelineStage } from '../types/client';
 
 // Templates de tâches par stage
-const TASK_TEMPLATES: Record<PipelineStage, string[]> = {
+// Clés = codes courts (R0, R1…) utilisés par les données existantes, pas les libellés de PipelineStage
+const TASK_TEMPLATES: Record<string, string[]> = {
   'R0': [
     'Premier contact établi',
     'Qualifier le besoin',

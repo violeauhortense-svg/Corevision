@@ -242,7 +242,7 @@ export function generateUploadToken(clientId: string, rdvId: string): string {
   const data = `${clientId}:${rdvId}:${expiresAt}`;
 
   // Simple base64 encoding (en production, utiliser JWT ou crypto)
-  const token = Buffer.from(data).toString('base64');
+  const token = btoa(data);
   return token;
 }
 
@@ -255,7 +255,7 @@ export function validateUploadToken(token: string): {
   rdvId?: string;
 } {
   try {
-    const decoded = Buffer.from(token, 'base64').toString('utf-8');
+    const decoded = atob(token);
     const [clientId, rdvId, expiresAt] = decoded.split(':');
 
     const now = Date.now();

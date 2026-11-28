@@ -32,6 +32,9 @@ export interface Task {
   clientId?: string;
   clientName?: string;
   stage?: PipelineStage;
+  prospectOrigin?: string; // Origine du prospect (tâche d'enregistrement)
+  referrerName?: string; // Personne ayant recommandé le prospect
+  documentRequests?: { requestedDocuments?: any[]; [key: string]: any }; // Demande de documents liée
   linkedRecommendationId?: string;
   linkedObjectifId?: string;
 
