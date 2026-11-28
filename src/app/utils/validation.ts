@@ -123,8 +123,6 @@ export function validateFinancialData(data: any): ValidationError[] {
     { key: 'reveusValeursCapitauxMobiliers', label: 'Revenus valeurs mobilières' },
     { key: 'plusValueMobiliere', label: 'Plus-value mobilière' },
     { key: 'revenusFonciers', label: 'Revenus fonciers' },
-    { key: 'impotRevenu', label: 'Impôt sur le revenu' },
-    { key: 'ifi', label: 'IFI' },
   ];
 
   numericFields.forEach(field => {

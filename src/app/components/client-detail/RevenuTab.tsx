@@ -11,7 +11,6 @@ interface RevenusTabProps {
   onUpdateRevenus: (revenus: RevenuItem[]) => void;
   onUpdateImposition: (imposition: ImpositionData, revenus: RevenuItem[]) => void;
   clientData?: any;
-  patrimoineImmobilierNet?: number;
   totalLoyersNus?: number;
   totalLoyersMeubles?: number;
 }
@@ -23,7 +22,6 @@ export function RevenusTab({
   onUpdateRevenus,
   onUpdateImposition,
   clientData,
-  patrimoineImmobilierNet = 0,
   totalLoyersNus = 0,
   totalLoyersMeubles = 0,
 }: RevenusTabProps) {
@@ -38,11 +36,7 @@ export function RevenusTab({
     revenusValeursMobilieres: imposition.reveusValeursCapitauxMobiliers || 0,
     plusValueMobiliere: imposition.plusValueMobiliere || 0,
     revenusFonciers: imposition.revenusFonciers || 0,
-    nombreParts: imposition.nombreParts || 1,
-    trancheMarginaleTMI: parseInt(imposition.tmi || '0'),
-    impotSurRevenu: imposition.impotRevenu || 0,
-    prelevementsSociaux: imposition.prelevementsSociaux || 0, // 🔥 NOUVEAU
-    IFI: imposition.ifi || 0,
+    revenusFonciersRegime: imposition.revenusFonciersRegime || 'micro',
     traitementsSalairesPensionsModifieeManuellement: false,
     revenusTNSModifieeManuellement: false,
     locationsMeublesModifieeManuellement: imposition.locationsMeublesNonProModifiedManually || false,
@@ -87,11 +81,7 @@ export function RevenusTab({
       reveusValeursCapitauxMobiliers: updatedImposition.revenusValeursMobilieres,
       plusValueMobiliere: updatedImposition.plusValueMobiliere,
       revenusFonciers: updatedImposition.revenusFonciers,
-      nombreParts: updatedImposition.nombreParts,
-      tmi: updatedImposition.trancheMarginaleTMI.toString() as any,
-      impotRevenu: updatedImposition.impotSurRevenu,
-      prelevementsSociaux: updatedImposition.prelevementsSociaux,
-      ifi: updatedImposition.IFI,
+      revenusFonciersRegime: updatedImposition.revenusFonciersRegime,
       locationsMeublesNonProModifiedManually: updatedImposition.locationsMeublesModifieeManuellement,
       locationsMeublesNonProJustification: updatedImposition.justificationLocationsMeubles,
       revenusFonciersModifiedManually: updatedImposition.revenusFonciersModifies,
@@ -139,7 +129,6 @@ export function RevenusTab({
         isEditing={isEditing}
         onToggleEdit={() => setIsEditing(!isEditing)}
         familyInfo={mappedFamilyInfo}
-        patrimoineImmobilierNet={patrimoineImmobilierNet}
         clientData={clientData}
         totalLoyersNus={totalLoyersNus}
         totalLoyersMeubles={totalLoyersMeubles}

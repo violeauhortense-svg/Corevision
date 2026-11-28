@@ -180,31 +180,6 @@ export function Sidebar({ currentView, onViewChange, onLogout, session }: Sideba
           </button>
         )}
         
-        {/* Bouton Barèmes Fiscaux - Visible uniquement pour l'admin */}
-        {isAdmin && adminToolsOpen && (
-          <button
-            onClick={() => navigate('baremes-fiscaux')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-              currentView === 'baremes-fiscaux'
-                ? 'bg-gradient-to-r from-green-600 to-teal-600 text-white shadow-lg'
-                : 'bg-gradient-to-r from-green-50 to-teal-50 text-green-700 hover:from-green-100 hover:to-teal-100 border border-green-200'
-            }`}
-          >
-            <Calculator className="w-5 h-5" />
-            <div className="text-left flex-1">
-              <p className={`text-sm font-semibold ${
-                currentView === 'baremes-fiscaux' ? 'text-white' : 'text-green-900'
-              }`}>
-                Barèmes Fiscaux
-              </p>
-              <p className={`text-xs ${
-                currentView === 'baremes-fiscaux' ? 'text-green-100' : 'text-green-600'
-              }`}>
-                IR, IFI, PS
-              </p>
-            </div>
-          </button>
-        )}
 
         {/* Bouton Gestion des utilisateurs - Visible uniquement pour l'admin */}
         {isAdmin && adminToolsOpen && (

@@ -683,43 +683,6 @@ export function BilanPatrimonial({
                   <p className="text-sm text-gray-500">Aucun revenu renseigné</p>
                 )}
               </div>
-
-              {/* Imposition */}
-              <div className="bg-white p-4 rounded-lg border border-purple-200">
-                <h4 className="font-semibold text-purple-800 mb-3">📊 Situation fiscale</h4>
-                <div className="space-y-3">
-                  {imposition?.impotRevenu ? (
-                    <div>
-                      <span className="text-xs text-gray-600">Impôt sur le revenu</span>
-                      <p className="text-lg font-semibold text-gray-900">{formatCurrency(imposition.impotRevenu)}</p>
-                    </div>
-                  ) : null}
-                  {imposition?.tmi && (
-                    <div>
-                      <span className="text-xs text-gray-600">Tranche Marginale d'Imposition</span>
-                      <p className="text-lg font-semibold text-purple-900">{imposition.tmi} %</p>
-                    </div>
-                  )}
-                  {imposition?.prelevementsSociaux ? (
-                    <div>
-                      <span className="text-xs text-gray-600">Prélèvements sociaux</span>
-                      <p className="text-lg font-semibold text-gray-900">{formatCurrency(imposition.prelevementsSociaux)}</p>
-                    </div>
-                  ) : null}
-                  {imposition?.ifi ? (
-                    <div>
-                      <span className="text-xs text-gray-600">IFI</span>
-                      <p className="text-lg font-semibold text-gray-900">{formatCurrency(imposition.ifi)}</p>
-                    </div>
-                  ) : null}
-                  {imposition?.nombreParts && (
-                    <div>
-                      <span className="text-xs text-gray-600">Nombre de parts fiscales</span>
-                      <p className="text-lg font-semibold text-gray-900">{imposition.nombreParts}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
 

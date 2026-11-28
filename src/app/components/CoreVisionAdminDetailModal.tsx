@@ -253,15 +253,6 @@ ${auditGenere.analyse_civile.organisation_successorale.optimisations.map((o: str
     // 3. Analyse fiscale
     texte += `3. ANALYSE FISCALE (${auditGenere.analyse_fiscale.score}/10)
 ------------------
-Revenus :
-  • IR estimé : ${auditGenere.analyse_fiscale.fiscalite_revenus.ir_estime.toLocaleString('fr-FR')} €
-  • PS estimées : ${auditGenere.analyse_fiscale.fiscalite_revenus.ps_estimees.toLocaleString('fr-FR')} €
-  • Taux global : ${auditGenere.analyse_fiscale.fiscalite_revenus.taux_global.toFixed(1)}%
-
-Patrimoine :
-  • IFI estimé : ${auditGenere.analyse_fiscale.fiscalite_patrimoine.ifi_estime.toLocaleString('fr-FR')} €
-  • Assujetti : ${auditGenere.analyse_fiscale.fiscalite_patrimoine.assujetti ? 'Oui' : 'Non'}
-
 Optimisations identifiées :
 ${auditGenere.analyse_fiscale.optimisations_possibles.map((opt: any) => 
   `  • ${opt.type} : Gain estimé ${opt.gain_estime.toLocaleString('fr-FR')} €\n    ${opt.description}`

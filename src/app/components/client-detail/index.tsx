@@ -54,11 +54,6 @@ export function ClientDetailView({ clientId, onBack, onDelete }: ClientDetailPro
     saveToAPI,
   } = useClientData(clientId);
 
-  // Memoized calculations for patrimoine to avoid recalculation on every render
-  const patrimoineImmobilierNet = useMemo(() => {
-    return state.immobilier.reduce((sum, i) => sum + i.value, 0)
-         - state.passifs.filter(p => p.actifLie).reduce((sum, p) => sum + p.value, 0);
-  }, [state.immobilier, state.passifs]);
 
   const totalLoyersNus = useMemo(() => {
     return state.immobilier
@@ -285,7 +280,6 @@ export function ClientDetailView({ clientId, onBack, onDelete }: ClientDetailPro
               onUpdateRevenus={handleUpdateRevenus}
               onUpdateImposition={handleUpdateImposition}
               clientData={state.clientData}
-              patrimoineImmobilierNet={patrimoineImmobilierNet}
               totalLoyersNus={totalLoyersNus}
               totalLoyersMeubles={totalLoyersMeubles}
             />

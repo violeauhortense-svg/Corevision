@@ -48,11 +48,10 @@ const DOCUMENT_CATEGORIES: DocumentCategory[] = [
     icon: '📄',
     color: 'teal',
     documents: [
-      '2 derniers avis d\'imposition (IR)',
+      '2 derniers avis d\'imposition',
       '3 dernières déclarations de revenus (formulaires 2042, 2042-C…)',
       'Bulletins de salaire des 3 derniers mois',
       'Relevés de pensions ou retraites',
-      'IFI : déclaration 2042-IFI si concerné',
       'Déclaration 2074 (plus-values) si applicable',
     ],
   },

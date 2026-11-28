@@ -11,9 +11,7 @@ import { UserManagementView } from "./components/UserManagementView";
 import { LoginView } from "./components/LoginView";
 import { ProfileView } from "./components/ProfileView";
 import { CoreVisionAdminView } from "./components/CoreVisionAdminView";
-import { BaremesFiscauxView } from "./components/BaremesFiscauxView";
 import { HubCommunicationView } from "./components/communications/HubCommunicationViewUpdated";
-import { BaremeUpdateNotification } from "./components/BaremeUpdateNotification";
 import { AIChatWidget } from "./components/ai-assistant/AIChatWidget";
 import { cleanupObsoleteTasks } from './utils/cleanupObsoleteTasks';
 import { clearAllTestData } from './utils/dataCleanup';
@@ -28,7 +26,6 @@ export type ViewType =
   | "recommandations"
   | "profile"
   | "corevision"
-  | "baremes-fiscaux"
   | "user-management";
 
 export default function App() {
@@ -176,8 +173,6 @@ export default function App() {
         return <ProfileView session={session} onLogout={handleLogout} />;
       case "corevision":
         return <CoreVisionAdminView session={session} />;
-      case "baremes-fiscaux":
-        return <BaremesFiscauxView />;
       case "user-management":
         return <UserManagementView />;
       default:
@@ -208,7 +203,6 @@ export default function App() {
             ) : (
               <div className="flex h-screen bg-gray-50">
                 <Toaster position="top-right" richColors />
-                <BaremeUpdateNotification />
                 <AIChatWidget session={session} />
                 <Sidebar
                   currentView={currentView}

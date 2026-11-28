@@ -13,7 +13,7 @@ interface TabNavigationProps {
 
 const TABS: Tab[] = [
   { id: 'foyer', label: 'Foyer', group: 'parametres' },
-  { id: 'revenus', label: 'Revenus & Imposition', group: 'parametres' },
+  { id: 'revenus', label: 'Revenus', group: 'parametres' },
   { id: 'patrimoine', label: 'Patrimoine', group: 'parametres' },
   { id: 'objectifs', label: 'Objectifs', group: 'parametres' },
   { id: 'contacts', label: 'Contacts', group: 'parametres' },

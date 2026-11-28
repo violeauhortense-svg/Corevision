@@ -1,8 +1,8 @@
 /**
  * ASSISTANT IA D'ORGANISATION - bulle de chat flottante
  *
- * Visible sur toutes les pages (montée une seule fois dans App.tsx, comme
- * BaremeUpdateNotification). Réservé à l'admin : repli immédiat sinon,
+ * Visible sur toutes les pages (montée une seule fois dans App.tsx).
+ * Réservé à l'admin : repli immédiat sinon,
  * même garde-fou que partout ailleurs dans le code.
  */
 

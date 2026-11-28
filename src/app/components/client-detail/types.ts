@@ -219,11 +219,7 @@ export interface ImpositionData {
   reveusValeursCapitauxMobiliers: number;
   plusValueMobiliere: number;
   revenusFonciers: number;
-  nombreParts: number;
-  tmi: '0' | '11' | '30' | '41' | '45';
-  impotRevenu: number;
-  prelevementsSociaux?: number; // 🔥 NOUVEAU - PS calculés
-  ifi: number;
+  revenusFonciersRegime?: 'micro' | 'reel';
   revenusFonciersModifiedManually?: boolean;
   revenusFonciersJustification?: string;
   locationsMeublesNonProModifiedManually?: boolean;

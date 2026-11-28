@@ -96,7 +96,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
             situation_familiale: 'marie',
             regime_matrimonial: 'communaute',
             nombre_enfants: 0,
-            tmi: 30,
             revenus_salaires: 0,
             patrimoine_net: 0,
             objectifs: ['Optimisation fiscale', 'Préparation retraite']
