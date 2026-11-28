@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FileText, Download, Edit3, Save, X, Loader2, CheckCircle2, AlertCircle, Radio, Sparkles, Clock } from 'lucide-react';
 import { toast } from 'sonner';
-import { ClientService } from '../../services/clientService';
+import { ClientService } from '../../services/ClientService';
 import { AnalyseAvanceeIndicateur } from './AnalyseAvanceeIndicateur';
 import { apiBaseUrl, publicAnonKey } from '../../utils/api/info';
 
