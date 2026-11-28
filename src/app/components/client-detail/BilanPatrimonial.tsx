@@ -657,7 +657,7 @@ export function BilanPatrimonial({
           {/* SECTION 4 : REVENUS ET IMPOSITION */}
           <div className="border-2 border-purple-200 rounded-lg p-6 bg-purple-50">
             <h3 className="text-xl font-bold text-purple-900 mb-4 flex items-center gap-2">
-              💼 4. REVENUS ET IMPOSITION
+              💼 4. REVENUS
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -682,6 +682,37 @@ export function BilanPatrimonial({
                 ) : (
                   <p className="text-sm text-gray-500">Aucun revenu renseigné</p>
                 )}
+              </div>
+
+              {/* Autres revenus du foyer (fonciers, meublés, capitaux, plus-values, TNS) */}
+              <div className="bg-white p-4 rounded-lg border border-purple-200">
+                <h4 className="font-semibold text-purple-800 mb-3">🏠 Autres revenus du foyer</h4>
+                {(() => {
+                  const autres = [
+                    { label: 'Revenus fonciers', montant: imposition?.revenusFonciers || 0, detail: imposition?.revenusFonciersRegime === 'reel' ? 'régime réel' : 'régime micro' },
+                    { label: 'Locations meublées', montant: imposition?.locationsMeublesNonPro || 0, detail: '' },
+                    { label: 'Revenus de capitaux mobiliers', montant: imposition?.reveusValeursCapitauxMobiliers || 0, detail: '' },
+                    { label: 'Plus-values mobilières', montant: imposition?.plusValueMobiliere || 0, detail: '' },
+                    { label: 'Revenus TNS', montant: imposition?.revenusTNS || 0, detail: '' },
+                  ].filter(a => a.montant !== 0);
+                  const totalAutres = autres.reduce((s, a) => s + a.montant, 0);
+                  return autres.length > 0 ? (
+                    <div className="space-y-2">
+                      {autres.map((a) => (
+                        <div key={a.label} className="flex justify-between items-center text-sm">
+                          <span className="text-gray-600">{a.label}{a.detail ? ` (${a.detail})` : ''}</span>
+                          <span className="font-semibold text-gray-900">{formatCurrency(a.montant)}</span>
+                        </div>
+                      ))}
+                      <div className="flex justify-between items-center pt-2 mt-2 border-t border-purple-200">
+                        <span className="font-semibold text-purple-900">Total</span>
+                        <span className="font-bold text-purple-900">{formatCurrency(totalAutres)}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-500">Aucun autre revenu renseigné</p>
+                  );
+                })()}
               </div>
             </div>
           </div>
