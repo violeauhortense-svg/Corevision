@@ -11,6 +11,9 @@ export type MailTraitementStatus =
   | 'valide_gl'        // 🟢 Validé par GL
   | 'termine';         // ✅ Complété, archivé
 
+// Statut de traitement d'un mail (même liste que MailTraitementStatus)
+export type MailProcessingStatus = MailTraitementStatus;
+
 export type MailDirection = 'received' | 'sent';
 
 // === PIÈCES JOINTES ===
@@ -200,6 +203,7 @@ export interface MailMessage {
   linkedClientId?: string;
   linkedTaskId?: string;
   linkedTemplateId?: string;
+  processingStatus?: MailProcessingStatus;
 }
 
 export interface InternalMessage {

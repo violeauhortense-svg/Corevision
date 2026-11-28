@@ -16,6 +16,7 @@ interface HistoriqueTabProps {
 interface CombinedEvent extends HistoryEvent {
   isTask?: boolean;
   task?: Task;
+  link?: string;
 }
 
 export function HistoriqueTab({ clientId }: HistoriqueTabProps) {
@@ -115,7 +116,7 @@ export function HistoriqueTab({ clientId }: HistoriqueTabProps) {
   };
 
   const getEventTypeLabel = (type: HistoryEvent['type']): string => {
-    const labels: Record<HistoryEvent['type'], string> = {
+    const labels: Partial<Record<HistoryEvent['type'], string>> = {
       meeting_created: 'Rendez-vous planifié',
       meeting_updated: 'Rendez-vous modifié',
       email_sent: 'Email',

@@ -339,7 +339,7 @@ export function HubCommunicationView() {
   // client précis dans n'importe quelle liste filtrée par statut.
   const statusFilterClients = selectedStatusFilter
     ? Object.values(
-        (statusFilteredMails ?? []).reduce((acc, m) => {
+        (statusFilteredMails ?? []).reduce<Record<string, { clientId: string; clientName: string; count: number }>>((acc, m) => {
           if (!m.clientId) return acc;
           if (!acc[m.clientId]) acc[m.clientId] = { clientId: m.clientId, clientName: m.clientName || 'Client', count: 0 };
           acc[m.clientId].count++;

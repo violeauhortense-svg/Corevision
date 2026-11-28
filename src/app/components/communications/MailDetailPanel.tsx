@@ -58,7 +58,7 @@ interface MailDetailPanelProps {
   onSelectSibling?: (mail: HubMail) => void;
   onClose: () => void;
   onUpdate: (mail: HubMail) => Promise<void>;
-  onDelete: (mailId: string) => Promise<void>;
+  onDelete?: (mailId: string) => Promise<void>;
 }
 
 export function MailDetailPanel({ mail, siblings = [], onSelectSibling, onClose, onUpdate, onDelete }: MailDetailPanelProps) {
@@ -199,7 +199,7 @@ export function MailDetailPanel({ mail, siblings = [], onSelectSibling, onClose,
     try {
       await hubCommunicationAPI.deleteMail(mail.id);
       toast.success('Mail supprimé');
-      await onDelete(mail.id);
+      if (onDelete) await onDelete(mail.id);
     } catch (error) {
       console.error('Erreur suppression mail:', error);
       toast.error('Impossible de supprimer le mail');

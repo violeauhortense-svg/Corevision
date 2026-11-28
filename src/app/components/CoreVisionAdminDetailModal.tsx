@@ -1208,11 +1208,11 @@ Fiscalité : ${strat.fiscalite}
                 </div>
               ) : errorIncoherences ? (
                 <div className="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                  <p className="text-gray-600">Erreur lors de la détection des incohérences: {errorIncoherences.message}</p>
+                  <p className="text-gray-600">Erreur lors de la détection des incohérences: {errorIncoherences}</p>
                 </div>
-              ) : rapportIncoherences && rapportIncoherences.length > 0 ? (
+              ) : rapportIncoherences?.incoherences && rapportIncoherences.incoherences.length > 0 ? (
                 <div className="space-y-3">
-                  {rapportIncoherences.map((incoherence: any, idx: number) => (
+                  {rapportIncoherences.incoherences.map((incoherence: any, idx: number) => (
                     <div key={idx} className="border-2 border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
@@ -1221,19 +1221,19 @@ Fiscalité : ${strat.fiscalite}
                         </div>
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => valider(incoherence.id)}
+                            onClick={() => valider(incoherence.id, session?.user?.id || 'default')}
                             className="p-2 text-green-600 hover:bg-green-100 rounded-lg transition-colors"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => ignorer(incoherence.id)}
+                            onClick={() => ignorer(incoherence.id, session?.user?.id || 'default', 'Ignorée depuis la fiche admin')}
                             className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => corriger(incoherence.id)}
+                            onClick={() => corriger(incoherence.id, session?.user?.id || 'default')}
                             className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
                           >
                             <Edit className="w-4 h-4" />

@@ -13,11 +13,13 @@ export interface EmailSendHistory {
   id: string;
   sentAt: string;
   sentTo: string;
+  recipient?: string; // Alias affiché dans l'interface
   subject: string;
-  status: 'sent' | 'delivered' | 'replied';
+  status: 'sent' | 'delivered' | 'replied' | 'opened' | 'clicked' | 'bounced' | 'error';
   htmlContent?: string;
   repliedAt?: string;
   replyContent?: string;
+  error?: string; // Message d'erreur d'envoi
 }
 
 export interface Task {
