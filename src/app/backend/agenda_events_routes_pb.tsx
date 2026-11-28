@@ -105,4 +105,27 @@ app.patch('/:id/responded', async (c) => {
   }
 });
 
+// ─── PATCH /:id (mise à jour d'un RDV depuis le CRM) ─────────────────
+// Seuls ces champs peuvent être modifiés depuis le front.
+const CHAMPS_RDV_MODIFIABLES = ['title', 'description', 'startDate', 'endDate', 'location', 'completed', 'status'];
+
+app.patch('/:id', async (c) => {
+  try {
+    const id = c.req.param('id');
+    const body = await c.req.json().catch(() => ({}));
+    const updates: Record<string, unknown> = {};
+    for (const champ of CHAMPS_RDV_MODIFIABLES) {
+      if (champ in body) updates[champ] = body[champ];
+    }
+    if (Object.keys(updates).length === 0) {
+      return c.json({ success: false, error: 'Aucun champ modifiable fourni' }, 400);
+    }
+    const record = await pb.updateRecord('agenda_events', id, updates);
+    return c.json({ success: true, data: record }, 200);
+  } catch (err: any) {
+    console.error('Error updating agenda event:', err.message);
+    return c.json({ success: false, error: err.message }, 500);
+  }
+});
+
 export default app;

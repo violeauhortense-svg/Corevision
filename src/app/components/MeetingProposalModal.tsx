@@ -293,7 +293,7 @@ export function MeetingProposalModal({
 
       // ===== CRÉER L'ÉVÉNEMENT D'AGENDA =====
       if (result.agendaEvent) {
-        await agendaAPI.create(result.agendaEvent);
+        await agendaAPI.createEvent(result.agendaEvent);
       }
 
       // ===== METTRE À JOUR LES TÂCHES =====

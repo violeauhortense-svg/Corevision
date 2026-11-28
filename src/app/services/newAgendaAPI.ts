@@ -40,6 +40,38 @@ export const agendaAPI = {
   },
 
   /**
+   * Liste des RDV d'un client (filtrée côté client depuis la liste de l'agenda)
+   */
+  async getByClientId(clientId: string): Promise<any[]> {
+    const token = await getAuthToken();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const response = await fetch(`${API_URL}/agenda-events`, { headers });
+    if (!response.ok) throw new Error('Erreur chargement RDV');
+    const json = await response.json();
+    const items: any[] = json.data || [];
+    return items.filter((e) => e.clientId === clientId);
+  },
+
+  /**
+   * Mise à jour d'un RDV (champs autorisés côté backend)
+   */
+  async update(eventId: string, data: Record<string, unknown>) {
+    const token = await getAuthToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const response = await fetch(`${API_URL}/agenda-events/${eventId}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) throw new Error('Erreur mise à jour RDV');
+    return response.json();
+  },
+
+  /**
    * Interaction 3 : Créer RDV avec clientId (met à jour client.dateNextRdv)
    */
   async createClientMeeting(clientId: string, clientName: string, data: any) {
