@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Paperclip, Eye, Download, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { TaskButtonType } from './taskDefinitions';
-import type { Task } from '../types/client';
+import type { Task } from '../../types/client';
 import { clientAPI } from '../../services/api';
 import { hubCommunicationAPI } from '../../services/hubCommunicationAPI';
 import { DECOUVERTE_QUESTIONNAIRE, buildQuestionnaireText, buildQuestionnaireHtml } from './decouverteQuestionnaire';

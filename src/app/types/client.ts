@@ -8,11 +8,24 @@ export type PipelineStage =
 
 export type TaskStatus = 'pending' | 'completed' | 'na';
 
+// Historique des envois d'email liés à une tâche (rendez-vous)
+export interface EmailSendHistory {
+  id: string;
+  sentAt: string;
+  sentTo: string;
+  subject: string;
+  status: 'sent' | 'delivered' | 'replied';
+  htmlContent?: string;
+  repliedAt?: string;
+  replyContent?: string;
+}
+
 export interface Task {
   id: string;
   title: string;
   description?: string;
   completed: boolean;
+  emailHistory?: EmailSendHistory[];
   status: TaskStatus; // 'pending', 'completed', 'na'
   createdAt: string;
   deadline?: string;
@@ -85,6 +98,8 @@ export type ActifImmobilierType =
   | 'SCPI'
   | 'Terrain';
 
+export type RegimeFiscal = 'micro' | 'réel';
+
 export interface ActifImmobilier {
   id: string;
   name: string;
@@ -94,7 +109,11 @@ export interface ActifImmobilier {
   adresse?: string;
   surface?: number;
   dateAcquisition?: string;
+  prixAcquisition?: number;
+  valeurActuelle?: number;
   loyerMensuel?: number;
+  loyerAnnuel?: number;
+  autresPrecision?: string;
   
   // 📅 TRAÇABILITÉ
   dateSaisie?: string; // Date de saisie de la donnée

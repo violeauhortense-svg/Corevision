@@ -156,7 +156,7 @@ export function PatrimoineTab({
     const newActif: PatrimoineItem = {
       id: `immo-${Date.now()}`,
       name: actif.name,
-      value: actif.valeurActuelle,
+      value: actif.valeurActuelle ?? 0,
       category: actif.type.toLowerCase().replace(/ /g, '_'),
       type: actif.type,
       dateAcquisition: actif.dateAcquisition,
@@ -190,7 +190,7 @@ export function PatrimoineTab({
     const newPassif: PatrimoineItem = {
       id: `passif-${Date.now()}`,
       name: passif.name,
-      value: passif.capitalRestantDu,
+      value: passif.capitalRestantDu ?? 0,
       category: passif.type,
       typePassif: passif.type,
       linkedActifId: passif.linkedActifId,

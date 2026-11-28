@@ -156,6 +156,16 @@ export interface PatrimoineItem {
   natureAcquisition?: 'achat' | 'donation' | 'succession'; // Pour régime communautaire après mariage
   beneficiaire?: 'client' | 'conjoint'; // Bénéficiaire de la donation/succession
 
+  // 🏠 ACTIFS (champs de saisie des formulaires)
+  type?: string;
+  color?: string;
+  prixAcquisition?: number;
+  valeurActuelle?: number;
+  autresPrecision?: string;
+  dateOuverture?: string;
+  clauseBeneficiaire?: string;
+  clausePersonnalisee?: string;
+
   // 🏦 PASSIFS (emprunts)
   typePassif?: string;
   linkedActifId?: string;
