@@ -134,7 +134,7 @@ export function ClientsView({ session, selectedClientId: initialClientId, openTa
 
   // Le statut affiché doit être celui réellement avancé par le pipeline
   // (onglet Tâches de la fiche client), pas la valeur figée à la création.
-  const pipelineStatus = (client: Client) => client.statusOuvert || client.statut || 'Prospect';
+  const pipelineStatus = (client: { statusOuvert?: string; statut?: string }) => client.statusOuvert || client.statut || 'Prospect';
 
   if (selectedClientId) {
     return <ClientDetailView clientId={selectedClientId} onBack={() => setSelectedClientId(null)} />; // Fixed: Removed invalid props

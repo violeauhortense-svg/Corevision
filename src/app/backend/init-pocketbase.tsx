@@ -78,7 +78,7 @@ async function ensureCollection(pbUrl: string, name: string, fields: FieldDef[])
     // here with a different type than what's already in PocketBase can
     // only be flagged, not auto-fixed - pick a new field name instead if
     // that ever comes up again.
-    const existingByName = new Map((existing.fields || []).map((f: any) => [f.name, f]));
+    const existingByName = new Map<string, any>((existing.fields || []).map((f: any) => [f.name, f]));
     const missing = fieldDefs.filter((f) => !existingByName.has(f.name));
     const mismatched = fieldDefs.filter((f) => {
       const current = existingByName.get(f.name);

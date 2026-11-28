@@ -82,7 +82,7 @@ export function useTaskTemplates() {
         
         // Vérifier si une tâche a des données spéciales
         for (const task of duplicateTasks) {
-          if (task.documentRequests && task.documentRequests.requestedDocuments?.length > 0) {
+          if (task.documentRequests && (task.documentRequests.requestedDocuments?.length ?? 0) > 0) {
             taskToKeep = task;
             break;
           }
@@ -118,7 +118,7 @@ export function useTaskTemplates() {
         // Garder uniquement une tâche
         let taskToKeep = sameTitleTasks[0];
         for (const task of sameTitleTasks) {
-          if (task.documentRequests && task.documentRequests.requestedDocuments?.length > 0) {
+          if (task.documentRequests && (task.documentRequests.requestedDocuments?.length ?? 0) > 0) {
             taskToKeep = task;
             break;
           }

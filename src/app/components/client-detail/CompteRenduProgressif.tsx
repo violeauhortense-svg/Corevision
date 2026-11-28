@@ -185,7 +185,7 @@ export function CompteRenduProgressif({ clientId, clientName, clientData }: Comp
       };
       
       // Calculer la progression
-      const nbCompleted = Object.values(dossierFinal.sections).filter(s => s.status === 'completed').length;
+      const nbCompleted = (Object.values(dossierFinal.sections) as Array<{ status?: string }>).filter(s => s.status === 'completed').length;
       dossierFinal.progression = Math.round((nbCompleted / 7) * 100);
       
       setDossier(dossierFinal);
@@ -231,7 +231,7 @@ export function CompteRenduProgressif({ clientId, clientName, clientData }: Comp
     if (!dossier) return;
     
     // Vérifier que toutes les sections sont complètes
-    const toutesCompletes = Object.values(dossier.sections).every(s => s.status === 'completed');
+    const toutesCompletes = (Object.values(dossier.sections) as Array<{ status?: string }>).every(s => s.status === 'completed');
     
     if (!toutesCompletes) {
       toast.error('Toutes les sections doivent être générées avant validation');

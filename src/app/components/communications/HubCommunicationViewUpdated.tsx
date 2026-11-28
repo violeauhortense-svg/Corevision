@@ -338,7 +338,7 @@ export function HubCommunicationView() {
   // que sur les seuls mails "à traiter" - demandé pour pouvoir isoler un
   // client précis dans n'importe quelle liste filtrée par statut.
   const statusFilterClients = selectedStatusFilter
-    ? Object.values(
+    ? Object.values<{ clientId: string; clientName: string; count: number }>(
         (statusFilteredMails ?? []).reduce<Record<string, { clientId: string; clientName: string; count: number }>>((acc, m) => {
           if (!m.clientId) return acc;
           if (!acc[m.clientId]) acc[m.clientId] = { clientId: m.clientId, clientName: m.clientName || 'Client', count: 0 };

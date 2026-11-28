@@ -372,7 +372,7 @@ app.post('/:orderId/ip-reports/:templateKey/generate-report', async (c) => {
     const formData = new FormData();
     formData.set('generatedFilename', generatedFilename);
     formData.set('generatedAt', new Date().toISOString());
-    formData.set('generatedFile', new Blob([filteredBytes], { type: IP_TEMPLATE_MIME }), generatedFilename);
+    formData.set('generatedFile', new Blob([filteredBytes as BlobPart], { type: IP_TEMPLATE_MIME }), generatedFilename);
 
     const updated = await pb.updateRecordWithFile('corevision_ip_documents', record.id, formData);
     return c.json({ filename: updated.generatedFilename, generatedAt: updated.generatedAt });

@@ -346,7 +346,7 @@ export function RecommandationsGlobalView({ onNavigateToClient }: Recommandation
       if (dates.length) {
         ensureSpace(5);
         doc.setFontSize(8.5);
-        doc.setTextColor(...(overdue ? ([220, 38, 38] as [number, number, number]) : [107, 114, 128]));
+        doc.setTextColor(...(overdue ? ([220, 38, 38] as [number, number, number]) : ([107, 114, 128] as [number, number, number])));
         if (overdue) doc.setFont('helvetica', 'bold');
         doc.text(dates.join('   |   '), textX, y);
         doc.setFont('helvetica', 'normal');

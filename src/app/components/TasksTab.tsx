@@ -857,7 +857,11 @@ export function TasksTab({ clientId, auditRecommendations = [], onUpdateAuditRec
                   // sinon RecommandationsModule croit toujours que la
                   // sauvegarde a réussi et ferme le formulaire même quand
                   // elle a vraiment échoué côté serveur.
-                  if (onUpdateAuditRecommendations) return await onUpdateAuditRecommendations(recs);
+                  if (onUpdateAuditRecommendations) {
+                    const ok = await onUpdateAuditRecommendations(recs);
+                    // Conserve la valeur renvoyée : false = échec, true = succès, sinon undefined
+                    return ok === false ? false : ok === true ? true : undefined;
+                  }
                   return true;
                 }}
               />
