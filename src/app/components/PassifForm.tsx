@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, X } from 'lucide-react';
 import type { Passif, ActifImmobilier } from '../types/client';
-import { calculerDateFin, calculerCapitalRestantDu, calculerMensualite } from '../utils/passifCalculations';
+import { calculerDateFin, genererEcheancier, crdActuel } from '../utils/passifCalculations';
 
 interface PassifFormProps {
   actifsImmobiliers: ActifImmobilier[];
@@ -12,11 +12,12 @@ interface PassifFormProps {
 
 export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }: PassifFormProps) {
   const [name, setName] = useState<string>(initialValues?.name ?? '');
-  const [type, setType] = useState<'immobilier' | 'lld' | 'consommation'>(initialValues?.typePassif ?? initialValues?.category ?? 'immobilier');
+  const [type, setType] = useState<'immobilier' | 'lld' | 'consommation' | 'pension_alimentaire'>(initialValues?.typePassif ?? initialValues?.category ?? 'immobilier');
   const [linkedActifId, setLinkedActifId] = useState<string>(initialValues?.linkedActifId ?? '');
   const [capitalInitial, setCapitalInitial] = useState<number>(initialValues?.capitalInitial ?? 0);
   const [tauxEmprunt, setTauxEmprunt] = useState<number>(initialValues?.tauxEmprunt ?? 0);
   const [typeTaux, setTypeTaux] = useState<'fixe' | 'variable'>(initialValues?.typeTaux ?? 'fixe');
+  const [modeAmortissement, setModeAmortissement] = useState<'amortissable' | 'in_fine'>(initialValues?.modeAmortissement ?? 'amortissable');
   const [dateDebut, setDateDebut] = useState<string>(initialValues?.dateDebut ?? '');
   const [nombreEcheances, setNombreEcheances] = useState<number>(initialValues?.nombreEcheances ?? 0);
 
@@ -43,14 +44,11 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }
     }
 
     if (capitalInitial > 0 && nombreEcheances > 0 && dateDebut) {
-      const tauxDecimal = tauxEmprunt / 100;
-      const crd = calculerCapitalRestantDu(capitalInitial, tauxDecimal, nombreEcheances, dateDebut);
-      setCapitalRestantDu(crd);
-
-      const mens = calculerMensualite(capitalInitial, tauxDecimal, nombreEcheances);
-      setMensualite(mens);
+      const lignes = genererEcheancier({ capitalInitial, tauxAnnuelPourcent: tauxEmprunt, nombreEcheances, dateDebut, mode: type === 'pension_alimentaire' ? 'amortissable' : modeAmortissement });
+      setCapitalRestantDu(crdActuel(lignes, capitalInitial));
+      setMensualite(lignes[0]?.mensualite ?? 0);
     }
-  }, [capitalInitial, tauxEmprunt, dateDebut, nombreEcheances]);
+  }, [capitalInitial, tauxEmprunt, dateDebut, nombreEcheances, modeAmortissement, type]);
 
   const handleSubmit = () => {
     if (!name || capitalInitial <= 0 || !dateDebut || nombreEcheances <= 0) {
@@ -80,6 +78,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }
       dureeInitiale,
       dureeRestante,
       echeancesRestantes,
+      modeAmortissement: type === 'pension_alimentaire' ? 'amortissable' : modeAmortissement,
     };
 
     onAdd(passif);
@@ -104,14 +103,32 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }
         </label>
         <select
           value={type}
-          onChange={(e) => setType(e.target.value as 'immobilier' | 'lld' | 'consommation')}
+          onChange={(e) => setType(e.target.value as 'immobilier' | 'lld' | 'consommation' | 'pension_alimentaire')}
           className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         >
           <option value="immobilier">Crédit immobilier</option>
           <option value="lld">Location longue durée (LLD)</option>
           <option value="consommation">Crédit à la consommation</option>
+          <option value="pension_alimentaire">Pension alimentaire</option>
         </select>
       </div>
+
+      {/* Mode de remboursement (pas pour une pension) */}
+      {type !== 'pension_alimentaire' && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Mode de remboursement
+          </label>
+          <select
+            value={modeAmortissement}
+            onChange={(e) => setModeAmortissement(e.target.value as 'amortissable' | 'in_fine')}
+            className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
+          >
+            <option value="amortissable">Amortissable (mensualités constantes)</option>
+            <option value="in_fine">In fine (intérêts seuls, capital à la dernière échéance)</option>
+          </select>
+        </div>
+      )}
 
       {/* Liaison avec un actif immobilier (pour crédits immobiliers) */}
       {type === 'immobilier' && actifsImmobiliers.length > 0 && (

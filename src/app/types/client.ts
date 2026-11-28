@@ -109,7 +109,7 @@ export interface ActifImmobilier {
 }
 
 // Types pour Passifs
-export type PassifType = 'immobilier' | 'lld' | 'consommation';
+export type PassifType = 'immobilier' | 'lld' | 'consommation' | 'pension_alimentaire';
 export type TypeTaux = 'fixe' | 'variable';
 
 export interface Passif {
@@ -130,6 +130,8 @@ export interface Passif {
   dateFin?: string;
   nombreEcheances: number; // Nombre total de mensualités
   echeancesRestantes?: number; // Nombre de mensualités restantes
+  modeAmortissement?: 'amortissable' | 'in_fine'; // Mode de remboursement
+  echeancesModifiees?: Record<string, number>; // Mensualités modifiées par numéro d'échéance
   mensualite?: number;
   dureeInitiale?: number; // Durée initiale en années
   dureeRestante?: number; // Durée restante en années

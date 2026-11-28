@@ -155,6 +155,24 @@ export interface PatrimoineItem {
   dateAcquisition?: string; // Date d'acquisition du bien
   natureAcquisition?: 'achat' | 'donation' | 'succession'; // Pour régime communautaire après mariage
   beneficiaire?: 'client' | 'conjoint'; // Bénéficiaire de la donation/succession
+
+  // 🏦 PASSIFS (emprunts)
+  typePassif?: string;
+  linkedActifId?: string;
+  linkedActifName?: string;
+  capitalInitial?: number;
+  tauxEmprunt?: number;
+  typeTaux?: 'fixe' | 'variable';
+  dateDebut?: string;
+  dateFin?: string;
+  nombreEcheances?: number;
+  capitalRestantDu?: number;
+  mensualite?: number;
+  dureeInitiale?: number;
+  dureeRestante?: number;
+  echeancesRestantes?: number;
+  modeAmortissement?: 'amortissable' | 'in_fine';
+  echeancesModifiees?: Record<string, number>;
 }
 
 // 🆕 Type spécifique pour le patrimoine professionnel

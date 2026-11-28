@@ -10,6 +10,7 @@ import { PatrimoineProfessionnel } from './PatrimoineProfessionnel';
 import { ActifFinancierForm } from '../ActifFinancierForm';
 import { ActifImmobilierForm } from '../ActifImmobilierForm';
 import { PassifForm } from '../PassifForm';
+import { EcheancierPassif } from './EcheancierPassif';
 import type { ActifFinancier, ActifImmobilier, Passif } from '../../types/client';
 
 interface PatrimoineTabProps {
@@ -49,6 +50,7 @@ export function PatrimoineTab({
   const [showPassifForm, setShowPassifForm] = useState(false);
   // Élément en cours de modification (null = ajout)
   const [editing, setEditing] = useState<{ type: 'actif' | 'immobilier' | 'passif'; item: PatrimoineItem } | null>(null);
+  const [echeancierOpenId, setEcheancierOpenId] = useState<string | null>(null);
 
   // 🆕 États pour le patrimoine professionnel
   const [societes, setSocietes] = useState<PatrimoineItem[]>([]);
@@ -98,6 +100,10 @@ export function PatrimoineTab({
     { value: 'pret_immobilier', label: 'Prêt immobilier' },
     { value: 'credit_consommation', label: 'Crédit à la consommation' },
     { value: 'pret_etudiant', label: 'Prêt étudiant' },
+    { value: 'immobilier', label: 'Crédit immobilier' },
+    { value: 'lld', label: 'Location longue durée (LLD)' },
+    { value: 'consommation', label: 'Crédit à la consommation' },
+    { value: 'pension_alimentaire', label: 'Pension alimentaire' },
     { value: 'autre', label: 'Autre' },
   ];
 
@@ -200,11 +206,12 @@ export function PatrimoineTab({
       dureeInitiale: passif.dureeInitiale,
       dureeRestante: passif.dureeRestante,
       echeancesRestantes: passif.echeancesRestantes,
+      modeAmortissement: passif.modeAmortissement,
       dateCreation: now,
       dateModification: now,
     };
     if (editing?.type === 'passif') {
-      onUpdatePassifs(passifs.map(p => p.id === editing.item.id ? { ...newPassif, id: p.id, dateCreation: p.dateCreation } : p));
+      onUpdatePassifs(passifs.map(p => p.id === editing.item.id ? { ...newPassif, id: p.id, dateCreation: p.dateCreation, echeancesModifiees: p.echeancesModifiees } : p));
       setEditing(null);
       setShowPassifForm(false);
       toast.success('Passif modifié !');
@@ -214,6 +221,13 @@ export function PatrimoineTab({
     onUpdatePassifs(updatedPassifs);
     setShowPassifForm(false);
     toast.success('Passif ajouté !');
+  };
+
+  // Échéancier : passif sélectionné et sauvegarde des mensualités modifiées
+  const echeancierItem = passifs.find(p => p.id === echeancierOpenId) ?? null;
+  const saveEcheanciers = (item: PatrimoineItem, overrides: Record<string, number>) => {
+    onUpdatePassifs(passifs.map(p => p.id === item.id ? { ...p, echeancesModifiees: overrides, dateModification: new Date().toISOString() } : p));
+    toast.success('Échéancier mis à jour');
   };
 
   // Ouvrir le formulaire pré-rempli pour modifier un élément
@@ -329,6 +343,14 @@ export function PatrimoineTab({
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-gray-900">{formatAmount(item.value)}</span>
+                    {type === 'passif' && (
+                      <button
+                        onClick={() => setEcheancierOpenId(echeancierOpenId === item.id ? null : item.id)}
+                        className="px-2 py-1 text-xs text-red-700 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                      >
+                        Échéancier
+                      </button>
+                    )}
                     <button
                       onClick={() => startEdit(item, type)}
                       className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
@@ -527,6 +549,18 @@ export function PatrimoineTab({
           entreprises={entreprises}
           onUpdate={onUpdateEntreprises} 
         />
+      )}
+
+      {/* ÉCHÉANCIER D'UN PASSIF */}
+      {echeancierItem && (
+        <div className="mt-4">
+          <EcheancierPassif
+            key={echeancierItem.id}
+            item={echeancierItem}
+            onSave={(ov) => saveEcheanciers(echeancierItem, ov)}
+            onClose={() => setEcheancierOpenId(null)}
+          />
+        </div>
       )}
 
       {/* FORMULAIRE D'AJOUT ACTIF FINANCIER */}
