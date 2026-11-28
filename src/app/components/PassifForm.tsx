@@ -85,7 +85,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
   };
 
   return (
-    <div className="bg-white border border-red-200 rounded-lg p-6 space-y-4">
+    <div className="bg-white border border-red-200 rounded-lg p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-lg font-semibold text-gray-900">Ajouter un passif</h4>
         <button
@@ -104,7 +104,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
         <select
           value={type}
           onChange={(e) => setType(e.target.value as 'immobilier' | 'lld' | 'consommation')}
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         >
           <option value="immobilier">Crédit immobilier</option>
           <option value="lld">Location longue durée (LLD)</option>
@@ -121,7 +121,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           <select
             value={linkedActifId}
             onChange={(e) => setLinkedActifId(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+            className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
           >
             <option value="">-- Aucun --</option>
             {actifsImmobiliers.map((actif) => (
@@ -143,7 +143,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={type === 'lld' ? 'Ex: LLD Peugeot 3008' : 'Ex: Prêt immobilier Crédit Agricole'}
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -157,7 +157,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           value={capitalInitial}
           onChange={(e) => setCapitalInitial(parseFloat(e.target.value) || 0)}
           placeholder="0"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -172,7 +172,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           value={tauxEmprunt}
           onChange={(e) => setTauxEmprunt(parseFloat(e.target.value) || 0)}
           placeholder="0.00"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -184,7 +184,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
         <select
           value={typeTaux}
           onChange={(e) => setTypeTaux(e.target.value as 'fixe' | 'variable')}
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         >
           <option value="fixe">Fixe</option>
           <option value="variable">Variable</option>
@@ -200,7 +200,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           type="date"
           value={dateDebut}
           onChange={(e) => setDateDebut(e.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -214,7 +214,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
           value={nombreEcheances}
           onChange={(e) => setNombreEcheances(parseInt(e.target.value) || 0)}
           placeholder="0"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-red-500"
         />
       </div>
 
@@ -222,7 +222,7 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel }: PassifFormPro
       {dateFin && capitalRestantDu >= 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
           <h5 className="text-sm font-semibold text-blue-900">📊 Calculs automatiques</h5>
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-gray-600">Date de fin:</p>
               <p className="font-semibold text-gray-900">{new Date(dateFin).toLocaleDateString('fr-FR')}</p>

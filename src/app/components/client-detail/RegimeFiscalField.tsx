@@ -58,7 +58,7 @@ export function RegimeFiscalField({ value, onChange, actifType }: RegimeFiscalFi
         <select
           value={value || 'aucun'}
           onChange={(e) => handleRegimeChange(e.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-3 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
         >
           {regimesFiscauxDisponibles.map((regime) => (
             <option key={regime.value} value={regime.value}>
@@ -92,7 +92,7 @@ export function RegimeFiscalField({ value, onChange, actifType }: RegimeFiscalFi
               value={autreRegime}
               onChange={(e) => setAutreRegime(e.target.value)}
               placeholder="Ex: Zone franche urbaine, ..."
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+              className="flex-1 border border-gray-300 rounded-lg px-3 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
             />
             <button
               onClick={handleAutreRegimeSubmit}

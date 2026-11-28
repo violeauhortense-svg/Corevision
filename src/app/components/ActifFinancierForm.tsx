@@ -76,7 +76,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
   };
 
   return (
-    <div className="bg-white border border-blue-200 rounded-lg p-6 space-y-4">
+    <div className="bg-white border border-blue-200 rounded-lg p-4 sm:p-6 space-y-4 min-w-0">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-lg font-semibold text-gray-900">Ajouter un actif financier</h4>
         <button
@@ -95,7 +95,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
         <select
           value={type}
           onChange={(e) => setType(e.target.value as ActifFinancierType)}
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
         >
           <option value="Livret A">Livret A</option>
           <option value="LDDS">LDDS</option>
@@ -126,7 +126,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex: Livret A Crédit Agricole"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
         />
       </div>
 
@@ -140,7 +140,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
           value={value}
           onChange={(e) => setValue(parseFloat(e.target.value) || 0)}
           placeholder="0"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
         />
       </div>
 
@@ -154,7 +154,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
             type="date"
             value={dateOuverture}
             onChange={(e) => setDateOuverture(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+            className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
           />
         </div>
       )}
@@ -200,7 +200,7 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName }: 
                 onChange={(e) => setClausePersonnalisee(e.target.value)}
                 rows={4}
                 placeholder="Saisissez la clause bénéficiaire personnalisée..."
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+                className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-blue-500"
               />
             </div>
           )}

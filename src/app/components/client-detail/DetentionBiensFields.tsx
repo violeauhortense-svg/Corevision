@@ -57,7 +57,7 @@ export function DetentionBiensFields({
             onChange={(e) =>
               onProprietaireChange(e.target.value as 'client' | 'conjoint' | 'indivision')
             }
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
           >
             <option value="">Sélectionner...</option>
             <option value="client">{clientName}</option>
@@ -78,7 +78,7 @@ export function DetentionBiensFields({
             onChange={(e) =>
               onNatureAcquisitionChange(e.target.value as 'achat' | 'donation' | 'succession')
             }
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
           >
             <option value="">Sélectionner...</option>
             <option value="achat">Achat (bien commun)</option>
@@ -98,7 +98,7 @@ export function DetentionBiensFields({
             <select
               value={beneficiaire || ''}
               onChange={(e) => onBeneficiaireChange(e.target.value as 'client' | 'conjoint')}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
             >
               <option value="">Sélectionner...</option>
               <option value="client">{clientName}</option>
