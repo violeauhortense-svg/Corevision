@@ -97,14 +97,14 @@ export function Sidebar({ currentView, onViewChange, onLogout, session }: Sideba
       )}
 
       <aside
-        className={`w-64 bg-white border-r border-gray-200 flex flex-col fixed md:static inset-y-0 left-0 z-50 transform transition-transform duration-200 md:translate-x-0 ${
+        className={`w-[70vw] max-w-[16rem] md:w-64 bg-white border-r border-gray-200 flex flex-col fixed md:static inset-y-0 left-0 z-50 transform transition-transform duration-200 md:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-      <div className="p-6 border-b border-gray-200 flex items-start justify-between">
+      <div className="p-4 md:p-6 border-b border-gray-200 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">EFI-Patrimoine</h1>
-          <p className="text-sm text-gray-500 mt-1">CRM - Gestion Client</p>
+          <h1 className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">EFI-Patrimoine</h1>
+          <p className="text-xs md:text-sm text-gray-500 mt-1">CRM - Gestion Client</p>
         </div>
         <button
           onClick={() => setMobileOpen(false)}
