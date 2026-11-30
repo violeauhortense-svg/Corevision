@@ -142,7 +142,7 @@ export function ClientsView({ session, selectedClientId: initialClientId, openTa
 
   if (loading) {
     return (
-      <div className="p-8 flex items-center justify-center h-full">
+      <div className="p-4 md:p-8 flex items-center justify-center h-full">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des clients...</p>
@@ -152,7 +152,7 @@ export function ClientsView({ session, selectedClientId: initialClientId, openTa
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <div className="mb-8">
         <h2 className="text-3xl font-semibold text-gray-900">Clients</h2>
         <p className="text-gray-600 mt-2">Gestion de votre portefeuille client</p>

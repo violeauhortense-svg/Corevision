@@ -100,7 +100,7 @@ export function TodoView({ session, onNavigateToClient }: TodoViewProps) {
 
   if (loading) {
     return (
-      <div className="p-8 flex items-center justify-center h-full">
+      <div className="p-4 md:p-8 flex items-center justify-center h-full">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Chargement des tâches...</p>
@@ -147,7 +147,7 @@ export function TodoView({ session, onNavigateToClient }: TodoViewProps) {
   );
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <div className="mb-8">
         <h2 className="text-3xl font-semibold text-gray-900">To-Do List</h2>
         <p className="text-gray-600 mt-2">Toutes les tâches en attente de vos clients (pipeline en cours)</p>

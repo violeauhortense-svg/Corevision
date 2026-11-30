@@ -102,7 +102,7 @@ export function CoreVisionAdminView() {
 
   if (loading) {
     return (
-      <div className="p-8 flex items-center justify-center h-full">
+      <div className="p-4 md:p-8 flex items-center justify-center h-full">
         <div className="text-center">
           <Loader2 className="w-16 h-16 text-purple-600 animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Chargement des commandes...</p>
@@ -112,7 +112,7 @@ export function CoreVisionAdminView() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>

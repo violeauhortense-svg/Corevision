@@ -143,7 +143,7 @@ export function ProfileView({ session, onLogout }: ProfileViewProps) {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h2 className="text-3xl font-semibold text-gray-900">Profil</h2>

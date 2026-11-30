@@ -181,7 +181,7 @@ export function ClientDetailView({ clientId, onBack, onDelete }: ClientDetailPro
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Header avec informations client */}
       <div className="mb-4">
         <ClientHeader

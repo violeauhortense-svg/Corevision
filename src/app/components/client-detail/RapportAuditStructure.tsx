@@ -223,7 +223,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge="Vue d'ensemble de votre situation"
           />
           {expandedSections.synthese && (
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border-l-4 border-emerald-500 rounded-2xl p-6 mb-6 shadow-sm">
                 <p className="text-gray-800 text-lg leading-relaxed">{rapport.section1_synthese.contexte}</p>
               </div>
@@ -264,7 +264,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge="Votre profil patrimonial"
           />
           {expandedSections.situation && (
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               <div className="bg-gradient-to-br from-blue-50 to-cyan-50 border-l-4 border-blue-500 rounded-2xl p-6 mb-8 shadow-sm">
                 <p className="text-gray-800 text-lg leading-relaxed">{rapport.situation_actuelle.synthese}</p>
               </div>
@@ -301,7 +301,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge="4 domaines analysés"
           />
           {expandedSections.analyse && (
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-l-4 border-green-500 rounded-2xl p-6 mb-8 shadow-sm">
                 <p className="text-gray-800 text-lg leading-relaxed">{rapport.analyse_patrimoniale.synthese}</p>
               </div>
@@ -377,7 +377,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge={`${rapport.problematiques_identifiees.problemes?.length || 0} problématique(s)`}
           />
           {expandedSections.problematiques && (
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               {!rapport.problematiques_identifiees.problemes || rapport.problematiques_identifiees.problemes.length === 0 ? (
                 <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl p-10 text-center">
                   <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
@@ -460,7 +460,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge="Vos priorités patrimoniales"
           />
           {expandedSections.objectifs && (
-            <div className="p-8 space-y-8">
+            <div className="p-4 md:p-8 space-y-8">
               {rapport.objectifs.objectifs_declares?.length > 0 && (
                 <div>
                   <div className="flex items-center gap-3 mb-6">
@@ -537,7 +537,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge={`${rapport.recommandations_strategiques.strategies?.length || 0} stratégie(s) proposée(s)`}
           />
           {expandedSections.recommandations && (
-            <div className="p-8">
+            <div className="p-4 md:p-8">
               {rapport.recommandations_strategiques.synthese && (
                 <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border-l-4 border-indigo-500 rounded-2xl p-6 mb-8 shadow-sm">
                   <p className="text-gray-800 text-lg leading-relaxed">{rapport.recommandations_strategiques.synthese}</p>
@@ -561,7 +561,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
                       </div>
                     </div>
                     
-                    <div className="p-8 space-y-5">
+                    <div className="p-4 md:p-8 space-y-5">
                       <div>
                         <h6 className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Objectif</h6>
                         <p className="text-gray-800 text-lg leading-relaxed">{strategie.objectif}</p>
@@ -620,7 +620,7 @@ export function RapportAuditStructure({ rapport, clientName }: RapportAuditStruc
             badge="Feuille de route personnalisée"
           />
           {expandedSections.planAction && (
-            <div className="p-8 space-y-8">
+            <div className="p-4 md:p-8 space-y-8">
               {rapport.plan_action.actions_immediates?.length > 0 && (
                 <div>
                   <div className="flex items-center gap-3 mb-6">
