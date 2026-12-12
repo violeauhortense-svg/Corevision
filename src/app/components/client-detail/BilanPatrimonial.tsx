@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { X, FileText, CornerDownRight } from 'lucide-react';
+import { X, FileText } from 'lucide-react';
 import type { ClientData, FamilyInfo, PatrimoineItem, RevenuItem, ImpositionData, Objectif } from './types';
 
 // Formes libres ici (pas d'import du type Entreprise, non exporté par
@@ -70,6 +70,39 @@ const CATEGORIE_LABELS: Record<string, string> = {
   dividende: 'Dividende',
 };
 
+// Libellé court d'une détention pour le schéma (ex : « 50% PP »).
+function formatDetention(parts: number, typeDetention: string): string {
+  const abbr = TYPE_DETENTION_ABBR[typeDetention] || '';
+  const valeur = Math.round((Number(parts) || 0) * 100) / 100;
+  return abbr ? `${valeur}% ${abbr}` : `${valeur}%`;
+}
+
+// Chemin orthogonal (segments horizontaux / verticaux) à coins arrondis.
+function cheminOrthogonal(points: { x: number; y: number }[], rayon = 10): string {
+  if (points.length < 2) return '';
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const p0 = points[i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const d1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const r = Math.min(rayon, d1 / 2, d2 / 2);
+    if (r <= 0 || d1 === 0 || d2 === 0) {
+      d += ` L ${p1.x} ${p1.y}`;
+      continue;
+    }
+    const ax = p1.x - ((p1.x - p0.x) / d1) * r;
+    const ay = p1.y - ((p1.y - p0.y) / d1) * r;
+    const bx = p1.x + ((p2.x - p1.x) / d2) * r;
+    const by = p1.y + ((p2.y - p1.y) / d2) * r;
+    d += ` L ${ax} ${ay} Q ${p1.x} ${p1.y} ${bx} ${by}`;
+  }
+  const last = points[points.length - 1];
+  d += ` L ${last.x} ${last.y}`;
+  return d;
+}
+
 function calculateAge(birthDate?: string): number | null {
   if (!birthDate) return null;
   const bd = new Date(birthDate);
@@ -139,104 +172,104 @@ export function BilanPatrimonial({
     }
   });
 
-  // Une personne physique associée à plusieurs entreprises ne doit
-  // apparaître qu'une seule fois dans le schéma - on regroupe donc ses
-  // détentions (une ligne par entreprise, avec son %) sous un unique
-  // avatar, plutôt que de répéter l'avatar dans chaque bulle.
-  const personnesPhysiques = new Map<string, { genre?: 'homme' | 'femme'; holdings: { entreprise: string; parts: number; typeDetention: string }[] }>();
+  // Une personne physique associée à plusieurs entreprises n'apparaît
+  // qu'une seule fois dans le schéma. Ses détentions sont regroupées par
+  // entreprise (une même personne saisie deux fois dans une société, ou avec
+  // plusieurs types de détention, donne un seul trait : « 100% PP » ou
+  // « 50% US + 50% NP »).
+  const detentionsParPersonne = new Map<string, Map<string, Map<string, number>>>();
   entreprisesList.forEach((e) => {
     (e.associes || []).forEach((a) => {
       if (!a.membreFoyer) return;
-      if (!personnesPhysiques.has(a.nom)) {
-        personnesPhysiques.set(a.nom, { genre: genreMap.get(a.nom), holdings: [] });
-      }
-      personnesPhysiques.get(a.nom)!.holdings.push({ entreprise: e.nom, parts: a.parts, typeDetention: a.typeDetention });
+      if (!detentionsParPersonne.has(a.nom)) detentionsParPersonne.set(a.nom, new Map());
+      const parEntreprise = detentionsParPersonne.get(a.nom)!;
+      if (!parEntreprise.has(e.nom)) parEntreprise.set(e.nom, new Map());
+      const parType = parEntreprise.get(e.nom)!;
+      parType.set(a.typeDetention, (parType.get(a.typeDetention) || 0) + (Number(a.parts) || 0));
     });
   });
+  const personnesPhysiques = new Map<string, { genre?: 'homme' | 'femme'; holdings: { entreprise: string; label: string }[] }>();
+  detentionsParPersonne.forEach((parEntreprise, nom) => {
+    const holdings = Array.from(parEntreprise.entries()).map(([entreprise, parType]) => ({
+      entreprise,
+      label: Array.from(parType.entries()).map(([type, parts]) => formatDetention(parts, type)).join(' + '),
+    }));
+    personnesPhysiques.set(nom, { genre: genreMap.get(nom), holdings });
+  });
 
-  // Traits reliant chaque personne physique aux entreprises qu'elle
-  // détient : on mesure la position réelle de l'avatar et de chaque bulle
-  // après rendu (leurs refs sont enregistrées par les enfants) pour tracer
-  // un <svg> par-dessus, plutôt que de deviner des coordonnées.
+  // Traits reliant chaque personne physique aux entreprises qu'elle détient :
+  // positions réelles mesurées après rendu, puis tracé orthogonal. Un trait
+  // dont la cible est sous une autre bulle (ex : détention directe d'une
+  // filiale) contourne les bulles par le côté le plus dégagé.
   const diagramRef = useRef<HTMLDivElement>(null);
   const personRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const bubbleRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [detentionLines, setDetentionLines] = useState<{ key: string; x1: number; y1: number; c1x: number; c1y: number; c2x: number; c2y: number; x2: number; y2: number; parts: number; typeDetention: string }[]>([]);
+  type DetentionLine = { key: string; d: string; labelX: number; labelY: number; label: string; pillWidth: number };
+  const [detentionLines, setDetentionLines] = useState<DetentionLine[]>([]);
 
   useLayoutEffect(() => {
     const computeLines = () => {
       const container = diagramRef.current;
       if (!container) return;
-      const containerRect = container.getBoundingClientRect();
-      const margin = 24;
-      const next: { key: string; x1: number; y1: number; c1x: number; c1y: number; c2x: number; c2y: number; x2: number; y2: number; parts: number; typeDetention: string }[] = [];
-
-      // Rects (relative au conteneur) de chaque bulle d'entreprise, pour
-      // détecter celles posées entre une personne et sa cible et router le
-      // trait à côté plutôt que dessus.
-      const bubbleRects = new Map<string, DOMRect>();
-      bubbleRefs.current.forEach((el, nom) => bubbleRects.set(nom, el.getBoundingClientRect()));
+      const c = container.getBoundingClientRect();
+      const W = c.width;
+      const ecart = 28; // distance entre un trait de contournement et les bulles
+      const rel = (r: DOMRect) => ({ left: r.left - c.left, right: r.right - c.left, top: r.top - c.top, bottom: r.bottom - c.top });
+      const bubbles = new Map<string, { left: number; right: number; top: number; bottom: number }>();
+      bubbleRefs.current.forEach((el, nomBulle) => bubbles.set(nomBulle, rel(el.getBoundingClientRect())));
+      const next: DetentionLine[] = [];
 
       personnesPhysiques.forEach((p, nom) => {
         const personEl = personRefs.current.get(nom);
         if (!personEl) return;
-        const personRect = personEl.getBoundingClientRect();
-        const x1 = personRect.left + personRect.width / 2 - containerRect.left;
-        const y1 = personRect.bottom - containerRect.top;
+        const pr = rel(personEl.getBoundingClientRect());
+        const x1 = (pr.left + pr.right) / 2;
+        const y1 = pr.bottom + 4; // sous le nom, pas sous l'avatar
 
-        const n = p.holdings.length;
         p.holdings.forEach((h, i) => {
-          const bubbleRect = bubbleRects.get(h.entreprise);
-          if (!bubbleRect) return;
-          let x2 = bubbleRect.left + bubbleRect.width / 2 - containerRect.left;
-          let y2 = bubbleRect.top - containerRect.top;
-          const yMin = Math.min(y1, y2);
-          const yMax = Math.max(y1, y2);
+          const b = bubbles.get(h.entreprise);
+          if (!b) return;
+          const pillWidth = 18 + h.label.length * 6.4;
+          const borne = (x: number) => Math.min(W - pillWidth / 2 - 2, Math.max(pillWidth / 2 + 2, x));
+          const obstacles = Array.from(bubbles.entries())
+            .filter(([n, r]) => n !== h.entreprise && r.bottom > y1 && r.top < b.top)
+            .map(([, r]) => r);
 
-          // Bulles d'autres entreprises situées verticalement entre la
-          // personne et sa cible (ex: la société mère d'une filiale) - le
-          // trait doit être tenu à l'écart de leur largeur sur toute leur
-          // hauteur, pas juste "moins au centre" à un instant donné.
-          const obstacles: { left: number; right: number; top: number; bottom: number }[] = [];
-          bubbleRects.forEach((r, obsNom) => {
-            if (obsNom === h.entreprise) return;
-            const top = r.top - containerRect.top;
-            const bottom = r.bottom - containerRect.top;
-            if (bottom > yMin + 4 && top < yMax - 4) {
-              obstacles.push({ left: r.left - containerRect.left, right: r.right - containerRect.left, top, bottom });
-            }
-          });
-
-          const indexOffset = n > 1 ? (i - (n - 1) / 2) * 200 : 0;
-          let c1x: number, c1y: number, c2x: number, c2y: number;
-
-          if (obstacles.length > 0) {
-            const obsLeft = Math.min(...obstacles.map((o) => o.left));
-            const obsRight = Math.max(...obstacles.map((o) => o.right));
-            const obsTop = Math.min(...obstacles.map((o) => o.top));
-            const goRight = indexOffset >= 0;
-
-            // Entrer par le côté de la bulle cible plutôt que par le haut :
-            // le trait n'a alors plus besoin de retraverser la largeur de
-            // l'obstacle en fin de trajet pour revenir au centre.
-            x2 = goRight ? bubbleRect.right - containerRect.left : bubbleRect.left - containerRect.left;
-            y2 = bubbleRect.top - containerRect.top + bubbleRect.height / 2;
-
-            const clearanceX = goRight ? Math.max(obsRight, x2) + margin : Math.min(obsLeft, x2) - margin;
-            c1x = c2x = Math.min(containerRect.width - margin, Math.max(margin, clearanceX));
-            c1y = Math.max(yMin, obsTop - 16);
-            c2y = y2 - 20;
+          if (obstacles.length === 0) {
+            const cx = (b.left + b.right) / 2;
+            const yMid = y1 + Math.max(14, (b.top - y1) / 2);
+            next.push({
+              key: `${nom}-${h.entreprise}`,
+              d: cheminOrthogonal([{ x: x1, y: y1 }, { x: x1, y: yMid }, { x: cx, y: yMid }, { x: cx, y: b.top - 3 }]),
+              labelX: borne(cx),
+              labelY: (yMid + b.top) / 2,
+              label: h.label,
+              pillWidth,
+            });
           } else {
-            // Pas d'obstacle direct : juste écarter les traits d'une même
-            // personne les uns des autres, sans dépasser la largeur du
-            // schéma sur mobile.
-            const cx = Math.min(containerRect.width - margin, Math.max(margin, (x1 + x2) / 2 + indexOffset));
-            c1x = c2x = cx;
-            c1y = y1 + (y2 - y1) * 0.3;
-            c2y = y1 + (y2 - y1) * 0.7;
+            const droite = Math.max(b.right, ...obstacles.map((o) => o.right));
+            const gauche = Math.min(b.left, ...obstacles.map((o) => o.left));
+            const parDroite = W - droite >= gauche;
+            const laneX = parDroite ? Math.min(W - 4, droite + ecart) : Math.max(4, gauche - ecart);
+            const yDepart = y1 + 14 + i * 6;
+            const yCible = (b.top + b.bottom) / 2;
+            const bord = parDroite ? b.right + 3 : b.left - 3;
+            const basObstacles = Math.max(...obstacles.map((o) => o.bottom));
+            next.push({
+              key: `${nom}-${h.entreprise}`,
+              d: cheminOrthogonal([
+                { x: x1, y: y1 },
+                { x: x1, y: yDepart },
+                { x: laneX, y: yDepart },
+                { x: laneX, y: yCible },
+                { x: bord, y: yCible },
+              ]),
+              labelX: borne(laneX),
+              labelY: (basObstacles + b.top) / 2,
+              label: h.label,
+              pillWidth,
+            });
           }
-
-          next.push({ key: `${nom}-${h.entreprise}-${i}`, x1, y1, c1x, c1y, c2x, c2y, x2, y2, parts: h.parts, typeDetention: h.typeDetention });
         });
       });
 
@@ -244,8 +277,13 @@ export function BilanPatrimonial({
     };
 
     computeLines();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => computeLines()) : null;
+    if (observer && diagramRef.current) observer.observe(diagramRef.current);
     window.addEventListener('resize', computeLines);
-    return () => window.removeEventListener('resize', computeLines);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', computeLines);
+    };
   }, [entreprisesList, personnesPhysiques.size]);
 
   return (
@@ -585,30 +623,21 @@ export function BilanPatrimonial({
                 {/* Traits reliant chaque personne physique aux entreprises
                     qu'elle détient, tracés par-dessus le contenu à partir
                     des positions réelles mesurées après rendu. */}
-                <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 2 }}>
-                  {detentionLines.map((l) => {
-                    // Point milieu de la courbe (Bézier cubique, t=0.5) pour
-                    // poser l'étiquette pile sur le trait.
-                    const midX = 0.125 * l.x1 + 0.375 * l.c1x + 0.375 * l.c2x + 0.125 * l.x2;
-                    const midY = 0.125 * l.y1 + 0.375 * l.c1y + 0.375 * l.c2y + 0.125 * l.y2;
-                    const abbr = TYPE_DETENTION_ABBR[l.typeDetention] || '';
-                    const label = abbr ? `${l.parts}% ${abbr}` : `${l.parts}%`;
-                    const pillWidth = 22 + label.length * 6;
-                    return (
-                      <g key={l.key}>
-                        <path
-                          d={`M ${l.x1} ${l.y1} C ${l.c1x} ${l.c1y} ${l.c2x} ${l.c2y} ${l.x2} ${l.y2}`}
-                          fill="none"
-                          stroke="#818cf8"
-                          strokeWidth={2}
-                        />
-                        <rect x={midX - pillWidth / 2} y={midY - 9} width={pillWidth} height={18} rx={9} fill="white" stroke="#818cf8" />
-                        <text x={midX} y={midY + 4} textAnchor="middle" fontSize={10} fontWeight="bold" fill="#4338ca">
-                          {label}
-                        </text>
-                      </g>
-                    );
-                  })}
+                <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" style={{ zIndex: 2 }}>
+                  <defs>
+                    <marker id="fleche-detention" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366f1" />
+                    </marker>
+                  </defs>
+                  {detentionLines.map((l) => (
+                    <g key={l.key}>
+                      <path d={l.d} fill="none" stroke="#6366f1" strokeWidth={1.75} strokeLinejoin="round" markerEnd="url(#fleche-detention)" />
+                      <rect x={l.labelX - l.pillWidth / 2} y={l.labelY - 10} width={l.pillWidth} height={20} rx={10} fill="white" stroke="#6366f1" strokeWidth={1.25} />
+                      <text x={l.labelX} y={l.labelY + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="#4338ca">
+                        {l.label}
+                      </text>
+                    </g>
+                  ))}
                 </svg>
 
                 <div className="relative" style={{ zIndex: 1 }}>
@@ -617,25 +646,27 @@ export function BilanPatrimonial({
                       le nom, chaque détention étant portée par son propre
                       trait (avec le %) plutôt que listée en dessous. */}
                   {personnesPhysiques.size > 0 && (
-                    <div className="flex flex-wrap justify-center gap-8 mb-8">
+                    <div className="flex flex-wrap justify-center gap-10 mb-14">
                       {Array.from(personnesPhysiques.entries()).map(([nom, p]) => (
-                        <div key={nom} className="flex flex-col items-center">
-                          <div
-                            ref={(el) => {
-                              if (el) personRefs.current.set(nom, el);
-                              else personRefs.current.delete(nom);
-                            }}
-                            className="w-11 h-11 rounded-full flex items-center justify-center text-xl shadow-md border-2 bg-sky-50 border-sky-300"
-                          >
+                        <div
+                          key={nom}
+                          ref={(el) => {
+                            if (el) personRefs.current.set(nom, el);
+                            else personRefs.current.delete(nom);
+                          }}
+                          className="flex flex-col items-center px-2"
+                        >
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-md border-2 bg-gradient-to-br from-sky-50 to-sky-100 border-sky-300">
                             {p.genre === 'homme' ? '👨' : p.genre === 'femme' ? '👩' : '🧑'}
                           </div>
-                          <span className="text-sm font-semibold text-gray-900 mt-1 text-center">{nom}</span>
+                          <span className="text-sm font-semibold text-gray-900 mt-1.5 text-center leading-tight">{nom}</span>
+                          <span className="text-[10px] uppercase tracking-wide text-sky-700">Personne physique</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap justify-center gap-8">
+                  <div className="flex flex-wrap justify-center gap-10">
                     {entreprisesRacines.map((e) => (
                       <EntrepriseDetentionNode
                         key={e.id}
@@ -807,9 +838,12 @@ function EntrepriseDetentionNode({
   return (
     <div className="flex flex-col items-center">
       {depth > 0 && (
-        <div className="flex items-center gap-1 text-indigo-500 text-xs font-semibold mb-2">
-          <CornerDownRight className="w-3.5 h-3.5" />
-          filiale{mereAssocie ? ` (${mereAssocie.parts}% ${TYPE_DETENTION_ABBR[mereAssocie.typeDetention] || ''})` : ''}
+        <div className="flex flex-col items-center">
+          <span className="px-2.5 py-0.5 rounded-full border border-indigo-400 bg-white text-[11px] font-bold text-indigo-700 shadow-sm">
+            {mereAssocie ? `${formatDetention(mereAssocie.parts, mereAssocie.typeDetention)} · filiale` : 'filiale'}
+          </span>
+          <div className="w-0.5 h-3 bg-indigo-400" />
+          <div className="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-indigo-500 mb-1" />
         </div>
       )}
 
@@ -837,11 +871,11 @@ function EntrepriseDetentionNode({
       {/* Bulle de l'entreprise */}
       <div
         ref={(el) => registerBubble(entreprise.nom, el)}
-        className="rounded-[2rem] border-4 border-indigo-300 bg-gradient-to-br from-indigo-100 via-white to-white px-6 py-4 text-center shadow-lg min-w-[160px] max-w-[240px]"
+        className="rounded-2xl border-2 border-indigo-300 bg-white px-5 py-3 text-center shadow-md min-w-[150px] max-w-[220px]"
       >
-        <div className="text-2xl">🏢</div>
-        <div className="font-bold text-gray-900 text-sm mt-1 break-words">{entreprise.nom}</div>
-        <div className="inline-block mt-1 px-2 py-0.5 bg-indigo-600 text-white rounded-full text-[10px] font-bold">
+        <div className="text-2xl leading-none">{/^SC(I|PI)\b/i.test(entreprise.statutJuridique || '') ? '🏠' : '🏢'}</div>
+        <div className="font-bold text-gray-900 text-sm mt-1.5 break-words">{entreprise.nom}</div>
+        <div className="inline-block mt-1 px-2 py-0.5 bg-indigo-600 text-white rounded-full text-[10px] font-bold tracking-wide">
           {entreprise.statutJuridique}
         </div>
         {entreprise.fiscalite && (
@@ -855,7 +889,7 @@ function EntrepriseDetentionNode({
 
       {filiales.length > 0 && (
         <div className="flex flex-col items-center mt-3">
-          <div className="w-0.5 h-4 bg-indigo-300" />
+          <div className="w-0.5 h-4 bg-indigo-400" />
           <div className="flex flex-wrap justify-center gap-6">
             {filiales.map((f) => (
               <EntrepriseDetentionNode key={f.id} entreprise={f} getFiliales={getFiliales} depth={depth + 1} registerBubble={registerBubble} />
