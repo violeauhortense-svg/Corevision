@@ -219,57 +219,95 @@ export function BilanPatrimonial({
       bubbleRefs.current.forEach((el, nomBulle) => bubbles.set(nomBulle, rel(el.getBoundingClientRect())));
       const next: DetentionLine[] = [];
 
+      type Rect = { left: number; right: number; top: number; bottom: number };
+      type Candidat = { nom: string; label: string; x1: number; y1: number; b: Rect; obstacles: Rect[]; cible: string; index: number };
+
+      // 1) Candidats : point de départ (sous le nom) et bulle cible de chaque détention
+      const candidats: Candidat[] = [];
       personnesPhysiques.forEach((p, nom) => {
         const personEl = personRefs.current.get(nom);
         if (!personEl) return;
         const pr = rel(personEl.getBoundingClientRect());
         const x1 = (pr.left + pr.right) / 2;
         const y1 = pr.bottom + 4; // sous le nom, pas sous l'avatar
-
         p.holdings.forEach((h, i) => {
           const b = bubbles.get(h.entreprise);
           if (!b) return;
-          const pillWidth = 18 + h.label.length * 6.4;
-          const borne = (x: number) => Math.min(W - pillWidth / 2 - 2, Math.max(pillWidth / 2 + 2, x));
           const obstacles = Array.from(bubbles.entries())
             .filter(([n, r]) => n !== h.entreprise && r.bottom > y1 && r.top < b.top)
             .map(([, r]) => r);
+          candidats.push({ nom, label: h.label, x1, y1, b, obstacles, cible: h.entreprise, index: i });
+        });
+      });
 
-          if (obstacles.length === 0) {
-            const cx = (b.left + b.right) / 2;
-            const yMid = y1 + Math.max(14, (b.top - y1) / 2);
-            next.push({
-              key: `${nom}-${h.entreprise}`,
-              d: cheminOrthogonal([{ x: x1, y: y1 }, { x: x1, y: yMid }, { x: cx, y: yMid }, { x: cx, y: b.top - 3 }]),
-              labelX: borne(cx),
-              labelY: (yMid + b.top) / 2,
-              label: h.label,
-              pillWidth,
-            });
-          } else {
-            const droite = Math.max(b.right, ...obstacles.map((o) => o.right));
-            const gauche = Math.min(b.left, ...obstacles.map((o) => o.left));
-            const parDroite = W - droite >= gauche;
-            const laneX = parDroite ? Math.min(W - 4, droite + ecart) : Math.max(4, gauche - ecart);
-            const yDepart = y1 + 14 + i * 6;
-            const yCible = (b.top + b.bottom) / 2;
-            const bord = parDroite ? b.right + 3 : b.left - 3;
-            const basObstacles = Math.max(...obstacles.map((o) => o.bottom));
-            next.push({
-              key: `${nom}-${h.entreprise}`,
-              d: cheminOrthogonal([
-                { x: x1, y: y1 },
-                { x: x1, y: yDepart },
-                { x: laneX, y: yDepart },
-                { x: laneX, y: yCible },
-                { x: bord, y: yCible },
-              ]),
-              labelX: borne(laneX),
-              labelY: (basObstacles + b.top) / 2,
-              label: h.label,
-              pillWidth,
-            });
-          }
+      // 2) Plusieurs traits directs vers la même bulle : points d'arrivée
+      //    répartis sur le haut de la bulle, dans l'ordre gauche -> droite des
+      //    personnes, pour que les traits ne se croisent pas et que les
+      //    étiquettes ne se superposent pas.
+      const entrees = new Map<Candidat, number>();
+      const directsParCible = new Map<string, Candidat[]>();
+      candidats.filter((cd) => cd.obstacles.length === 0).forEach((cd) => {
+        if (!directsParCible.has(cd.cible)) directsParCible.set(cd.cible, []);
+        directsParCible.get(cd.cible)!.push(cd);
+      });
+      directsParCible.forEach((liste) => {
+        liste.sort((a, z) => a.x1 - z.x1);
+        liste.forEach((cd, j) => {
+          const largeur = cd.b.right - cd.b.left;
+          entrees.set(cd, liste.length === 1 ? (cd.b.left + cd.b.right) / 2 : cd.b.left + (largeur * (j + 1)) / (liste.length + 1));
+        });
+      });
+
+      // 3) Tracé
+      candidats.forEach((cd) => {
+        const { nom, label, x1, y1, b, obstacles, cible, index } = cd;
+        const pillWidth = 18 + label.length * 6.4;
+        const borne = (x: number) => Math.min(W - pillWidth / 2 - 2, Math.max(pillWidth / 2 + 2, x));
+
+        if (obstacles.length === 0) {
+          const ex = entrees.get(cd) ?? (b.left + b.right) / 2;
+          const yMid = y1 + Math.max(14, (b.top - y1) / 2);
+          next.push({
+            key: `${nom}-${cible}`,
+            d: cheminOrthogonal([{ x: x1, y: y1 }, { x: x1, y: yMid }, { x: ex, y: yMid }, { x: ex, y: b.top - 3 }]),
+            labelX: borne(ex),
+            labelY: (yMid + b.top) / 2,
+            label,
+            pillWidth,
+          });
+          return;
+        }
+
+        // Contournement : du côté de la personne en priorité (personne à
+        // gauche de la cible -> passage à gauche), l'autre côté seulement si
+        // la place manque.
+        const droite = Math.max(b.right, ...obstacles.map((o) => o.right));
+        const gauche = Math.min(b.left, ...obstacles.map((o) => o.left));
+        const placeGauche = gauche - 4;
+        const placeDroite = W - 4 - droite;
+        const minimum = 16;
+        const prefereGauche = x1 < (b.left + b.right) / 2;
+        const parDroite = prefereGauche
+          ? placeGauche < minimum && placeDroite > placeGauche
+          : !(placeDroite < minimum && placeGauche > placeDroite);
+        const laneX = parDroite ? Math.min(W - 4, droite + ecart) : Math.max(4, gauche - ecart);
+        const yDepart = y1 + 14 + index * 6;
+        const yCible = (b.top + b.bottom) / 2;
+        const bord = parDroite ? b.right + 3 : b.left - 3;
+        const basObstacles = Math.max(...obstacles.map((o) => o.bottom));
+        next.push({
+          key: `${nom}-${cible}`,
+          d: cheminOrthogonal([
+            { x: x1, y: y1 },
+            { x: x1, y: yDepart },
+            { x: laneX, y: yDepart },
+            { x: laneX, y: yCible },
+            { x: bord, y: yCible },
+          ]),
+          labelX: borne(laneX),
+          labelY: (basObstacles + b.top) / 2,
+          label,
+          pillWidth,
         });
       });
 
