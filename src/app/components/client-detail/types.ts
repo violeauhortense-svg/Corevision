@@ -136,6 +136,8 @@ export interface PatrimoineItem {
   note?: string;
   regimeLocation?: 'micro' | 'reel'; // Pour l'immobilier locatif
   loyerAnnuel?: number; // Pour l'immobilier locatif
+  modeOccupation?: 'acquis' | 'location'; // Résidence principale : bien acquis ou loué
+  loyerPaye?: number; // Résidence principale louée : loyer annuel payé (charge, pas un revenu)
   locataire?: string; // 🆕 Nom du locataire ou 'Non loué' pour l'immobilier
   actifLie?: boolean; // Pour les passifs (indiquer si lié à un actif immobilier)
   detentionPercent?: number; // 🆕 Pour les sociétés (% de détention)

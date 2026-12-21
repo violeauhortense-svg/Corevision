@@ -118,8 +118,10 @@ export interface ActifImmobilier {
   valeurActuelle?: number;
   loyerMensuel?: number;
   loyerAnnuel?: number;
+  modeOccupation?: 'acquis' | 'location'; // Résidence principale : bien acquis ou loué
+  loyerPaye?: number; // Résidence principale louée : loyer annuel payé (charge, pas un revenu)
   autresPrecision?: string;
-  
+
   // 📅 TRAÇABILITÉ
   dateSaisie?: string; // Date de saisie de la donnée
   

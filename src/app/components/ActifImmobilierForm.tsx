@@ -22,7 +22,11 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
   const [regimeFiscal, setRegimeFiscal] = useState<RegimeFiscal>(initialValues?.regimeFiscal === 'réel' ? 'réel' : 'micro');
   const [autresPrecision, setAutresPrecision] = useState<string>(initialValues?.autresPrecision ?? '');
   const [loyerAnnuel, setLoyerAnnuel] = useState<number>(initialValues?.loyerAnnuel ?? 0);
-  
+
+  // 🏠 Résidence principale : acquise ou louée
+  const [modeOccupation, setModeOccupation] = useState<'acquis' | 'location'>(initialValues?.modeOccupation ?? 'acquis');
+  const [loyerPaye, setLoyerPaye] = useState<number>(initialValues?.loyerPaye ?? 0);
+
   // 🆕 Champs pour la détention des biens
   const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>(initialValues?.proprietaire ?? 'client');
   const [natureAcquisition, setNatureAcquisition] = useState<'achat' | 'donation' | 'succession'>(initialValues?.natureAcquisition ?? 'achat');
@@ -34,13 +38,21 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
   const needsRegimeFiscal = type === 'Location meublée';
   const needsAutresPrecision = type === 'Autres';
   const needsLoyerAnnuel = type === 'Location nue' || type === 'Location meublée' || type === 'SCPI' || type === 'Terrain';
+  const isResidencePrincipale = type === 'Résidence principale';
+  // Résidence principale louée : seul le loyer payé est demandé, pas l'acquisition
+  const isRPLouee = isResidencePrincipale && modeOccupation === 'location';
 
   const conjointName = familyInfo.spouse?.firstName && familyInfo.spouse?.lastName
     ? `${familyInfo.spouse.firstName} ${familyInfo.spouse.lastName}`
     : undefined;
 
   const handleSubmit = () => {
-    if (!name || !dateAcquisition || prixAcquisition <= 0 || valeurActuelle <= 0) {
+    if (isRPLouee) {
+      if (!name || loyerPaye <= 0) {
+        alert('Veuillez renseigner le nom et le montant du loyer');
+        return;
+      }
+    } else if (!name || !dateAcquisition || prixAcquisition <= 0 || valeurActuelle <= 0) {
       alert('Veuillez remplir tous les champs obligatoires');
       return;
     }
@@ -50,23 +62,34 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
       return;
     }
 
-    const actif: Omit<ActifImmobilier, 'id' | 'color'> = {
+    const actif: Omit<ActifImmobilier, 'id' | 'color'> = isRPLouee
+      ? {
+          // Bien loué : pas de patrimoine détenu, donc valeur nulle
+          type,
+          name,
+          value: 0,
+          modeOccupation,
+          loyerPaye,
+          dateSaisie: new Date().toISOString(),
+        }
+      : {
       type,
       name,
       value: valeurActuelle,
       dateAcquisition,
       prixAcquisition,
       valeurActuelle,
+      ...(isResidencePrincipale && { modeOccupation }),
       ...(needsRegimeFiscal && { regimeFiscal }),
       ...(needsAutresPrecision && { autresPrecision }),
       ...(needsLoyerAnnuel && { loyerAnnuel }),
-      
+
       // 📅 TRAÇABILITÉ : Auto-générer la date de saisie
       dateSaisie: new Date().toISOString(),
-      
+
       // 🏠 Régime fiscal immobilier
       regimeFiscal: regimeFiscalImmobilier,
-      
+
       // 👩‍❤️‍👨 DÉTENTION DES BIENS
       ...(familyInfo.maritalStatus === 'Marié(e)' && { proprietaire }),
       ...(familyInfo.maritalStatus === 'Marié(e)' && { natureAcquisition }),
@@ -107,6 +130,37 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
           <option value="Autres">Autres</option>
         </select>
       </div>
+
+      {/* Résidence principale : acquise ou louée */}
+      {isResidencePrincipale && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Le bien est *
+          </label>
+          <div className="flex gap-4">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                value="acquis"
+                checked={modeOccupation === 'acquis'}
+                onChange={() => setModeOccupation('acquis')}
+                className="w-4 h-4 text-purple-600"
+              />
+              <span className="text-sm text-gray-700">Acquis</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="radio"
+                value="location"
+                checked={modeOccupation === 'location'}
+                onChange={() => setModeOccupation('location')}
+                className="w-4 h-4 text-purple-600"
+              />
+              <span className="text-sm text-gray-700">En location</span>
+            </label>
+          </div>
+        </div>
+      )}
 
       {/* Précision pour "Autres" */}
       {needsAutresPrecision && (
@@ -185,68 +239,86 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
         />
       </div>
 
-      {/* Date d'acquisition */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Date d'acquisition *
-        </label>
-        <input
-          type="date"
-          value={dateAcquisition}
-          onChange={(e) => setDateAcquisition(e.target.value)}
-          className="block w-full appearance-none border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
-        />
-      </div>
+      {isRPLouee ? (
+        /* Résidence principale louée : seul le loyer payé est demandé */
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Montant du loyer annuel (€) *
+          </label>
+          <input
+            type="number"
+            value={loyerPaye}
+            onChange={(e) => setLoyerPaye(parseFloat(e.target.value) || 0)}
+            placeholder="0"
+            className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
+          />
+        </div>
+      ) : (
+        <>
+          {/* Date d'acquisition */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Date d'acquisition *
+            </label>
+            <input
+              type="date"
+              value={dateAcquisition}
+              onChange={(e) => setDateAcquisition(e.target.value)}
+              className="block w-full appearance-none border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
+            />
+          </div>
 
-      {/* Prix d'acquisition */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Prix d'acquisition (€) *
-        </label>
-        <input
-          type="number"
-          value={prixAcquisition}
-          onChange={(e) => setPrixAcquisition(parseFloat(e.target.value) || 0)}
-          placeholder="0"
-          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
-        />
-      </div>
+          {/* Prix d'acquisition */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Prix d'acquisition (€) *
+            </label>
+            <input
+              type="number"
+              value={prixAcquisition}
+              onChange={(e) => setPrixAcquisition(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
+            />
+          </div>
 
-      {/* Valeur actuelle estimée */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Valeur actuelle estimée (€) *
-        </label>
-        <input
-          type="number"
-          value={valeurActuelle}
-          onChange={(e) => setValeurActuelle(parseFloat(e.target.value) || 0)}
-          placeholder="0"
-          className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
-        />
-      </div>
+          {/* Valeur actuelle estimée */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Valeur actuelle estimée (€) *
+            </label>
+            <input
+              type="number"
+              value={valeurActuelle}
+              onChange={(e) => setValeurActuelle(parseFloat(e.target.value) || 0)}
+              placeholder="0"
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 sm:py-2 text-base sm:text-sm min-w-0 max-w-full box-border focus:outline-none focus:border-purple-500"
+            />
+          </div>
 
-      {/* Régime fiscal immobilier */}
-      <RegimeFiscalField
-        value={regimeFiscalImmobilier}
-        onChange={setRegimeFiscalImmobilier}
-        actifType={type}
-      />
+          {/* Régime fiscal immobilier */}
+          <RegimeFiscalField
+            value={regimeFiscalImmobilier}
+            onChange={setRegimeFiscalImmobilier}
+            actifType={type}
+          />
 
-      {/* Détention des biens */}
-      {familyInfo.maritalStatus === 'Marié(e)' && (
-        <DetentionBiensFields
-          familyInfo={familyInfo}
-          dateAcquisition={dateAcquisition}
-          proprietaire={proprietaire}
-          natureAcquisition={natureAcquisition}
-          beneficiaire={beneficiaire}
-          onProprietaireChange={setProprietaire}
-          onNatureAcquisitionChange={setNatureAcquisition}
-          onBeneficiaireChange={setBeneficiaire}
-          clientName={clientName}
-          conjointName={conjointName}
-        />
+          {/* Détention des biens */}
+          {familyInfo.maritalStatus === 'Marié(e)' && (
+            <DetentionBiensFields
+              familyInfo={familyInfo}
+              dateAcquisition={dateAcquisition}
+              proprietaire={proprietaire}
+              natureAcquisition={natureAcquisition}
+              beneficiaire={beneficiaire}
+              onProprietaireChange={setProprietaire}
+              onNatureAcquisitionChange={setNatureAcquisition}
+              onBeneficiaireChange={setBeneficiaire}
+              clientName={clientName}
+              conjointName={conjointName}
+            />
+          )}
+        </>
       )}
 
       {/* Boutons d'action */}

@@ -165,6 +165,8 @@ export function PatrimoineTab({
       regimeFiscal: actif.regimeFiscal,
       autresPrecision: actif.autresPrecision,
       loyerAnnuel: actif.loyerAnnuel,
+      modeOccupation: actif.modeOccupation,
+      loyerPaye: actif.loyerPaye,
       proprietaire: actif.proprietaire,
       natureAcquisition: actif.natureAcquisition,
       beneficiaire: actif.beneficiaire,
@@ -333,6 +335,9 @@ export function PatrimoineTab({
                     )}
                     {item.loyerAnnuel && item.loyerAnnuel > 0 && (
                       <p className="text-xs text-gray-500">Loyer annuel: {formatAmount(item.loyerAnnuel)}</p>
+                    )}
+                    {item.modeOccupation === 'location' && item.loyerPaye && item.loyerPaye > 0 && (
+                      <p className="text-xs text-gray-500">Loyer payé (charge, hors revenus): {formatAmount(item.loyerPaye)}/an</p>
                     )}
                     {item.capitalRestantDu && (
                       <p className="text-xs text-gray-500">CRD: {formatAmount(item.capitalRestantDu)}</p>
