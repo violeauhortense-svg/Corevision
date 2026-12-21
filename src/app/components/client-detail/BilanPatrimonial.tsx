@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { X, FileText } from 'lucide-react';
+import { X, FileText, Download } from 'lucide-react';
 import type { ClientData, FamilyInfo, PatrimoineItem, RevenuItem, ImpositionData, Objectif } from './types';
 
 // Formes libres ici (pas d'import du type Entreprise, non exporté par
@@ -325,8 +325,20 @@ export function BilanPatrimonial({
   }, [entreprisesList, personnesPhysiques.size]);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div id="bilan-print-overlay" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      {/* Feuille d'impression : ne montre que le bilan lors de l'export PDF */}
+      <style>{`
+        @media print {
+          @page { size: A4; margin: 12mm; }
+          body * { visibility: hidden !important; }
+          #bilan-print-root, #bilan-print-root * { visibility: visible !important; }
+          #bilan-print-overlay { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+          #bilan-print-root { position: absolute !important; left: 0; top: 0; width: 100% !important; max-width: none !important; max-height: none !important; height: auto !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          #bilan-print-root .overflow-y-auto { overflow: visible !important; height: auto !important; }
+          .bilan-no-print { display: none !important; }
+        }
+      `}</style>
+      <div id="bilan-print-root" className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -338,12 +350,21 @@ export function BilanPatrimonial({
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6" />
-          </button>
+          <div className="flex items-center gap-2 bilan-no-print">
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 rounded-lg transition-colors font-medium"
+            >
+              <Download className="w-5 h-5" />
+              Exporter en PDF
+            </button>
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
         </div>
 
         {/* Content */}
@@ -831,10 +852,17 @@ export function BilanPatrimonial({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-6 bg-gray-50">
+        <div className="border-t border-gray-200 p-6 bg-gray-50 bilan-no-print flex gap-3">
+          <button
+            onClick={() => window.print()}
+            className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center justify-center gap-2"
+          >
+            <Download className="w-5 h-5" />
+            Exporter en PDF
+          </button>
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+            className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
           >
             Fermer
           </button>
