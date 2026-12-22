@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { calculerRevenuFoncier as calculRevenuFoncierRegime } from '../utils/calculsPatrimoine';
 import { Euro, TrendingUp, Calculator, PieChart, Plus, Trash2, Save, X, Edit2, RefreshCw, AlertTriangle, Info, Eye } from 'lucide-react';
 
 type CategorieRevenu = 
@@ -191,8 +192,20 @@ export function RevenusImpositionForm({
 
   // 🏠 CALCUL SIMPLE DES REVENUS FONCIERS (sans useMemo pour éviter les problèmes de dépendances)
   // Cette fonction calcule le revenu foncier mais NE déclenche PAS de re-render
-  // Revenu foncier imposable par défaut = loyers bruts (aucun abattement)
-  const calculerRevenuFoncier = (loyers: number) => loyers;
+  // Revenu foncier imposable par défaut : abattement de 30 % en micro-foncier, loyers saisis nets en réel
+  const calculerRevenuFoncier = (loyers: number, regime: 'micro' | 'reel' = imposition.revenusFonciersRegime || 'micro') =>
+    calculRevenuFoncierRegime(loyers, regime);
+
+  // Régime micro/réel changé : recalcule le revenu foncier, sauf si saisi à la main
+  const regimeFoncierAvantRef = useRef(imposition.revenusFonciersRegime);
+  useEffect(() => {
+    if (regimeFoncierAvantRef.current === imposition.revenusFonciersRegime) return;
+    regimeFoncierAvantRef.current = imposition.revenusFonciersRegime;
+    if (imposition.revenusFonciersModifies) return;
+    const nouveau = calculerRevenuFoncier(totalLoyersNus || 0, imposition.revenusFonciersRegime || 'micro');
+    setImposition(prev => (prev.revenusFonciersModifies ? prev : { ...prev, revenusFonciers: nouveau }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imposition.revenusFonciersRegime]);
 
   // 🔄 Synchroniser les revenus calculés avec l'état imposition (UNIQUEMENT quand les DONNÉES changent)
   useEffect(() => {
@@ -742,7 +755,7 @@ export function RevenusImpositionForm({
                     <p>
                       {imposition.revenusFonciersRegime === 'reel'
                         ? 'Régime réel : saisissez le revenu imposable (loyers bruts - charges déductibles réelles).'
-                        : 'Régime micro : par défaut, les loyers bruts des biens nus. Modifiable manuellement si besoin.'}
+                        : 'Régime micro : abattement forfaitaire de 30 % appliqué automatiquement aux loyers bruts des biens nus. Modifiable manuellement si besoin.'}
                     </p>
                   </div>
                 </div>

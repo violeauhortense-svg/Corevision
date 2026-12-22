@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  calculerRevenuFoncier,
   categorieImmobilier,
   totauxLoyers,
   detecterIncoherencesImmobilier,
@@ -107,5 +108,19 @@ describe('detecterIncoherencesImmobilier', () => {
       bien({ id: 'rp', type: 'Résidence principale', modeOccupation: 'acquis', loyerAnnuel: 3000 }),
     ]);
     expect(r.map((i) => i.id)).toContain('rp-rp-loyer-recu');
+  });
+});
+
+describe('calculerRevenuFoncier', () => {
+  it('micro-foncier : applique l\'abattement de 30 %', () => {
+    expect(calculerRevenuFoncier(10000, 'micro')).toBe(7000);
+  });
+
+  it('réel : renvoie le montant saisi, sans abattement', () => {
+    expect(calculerRevenuFoncier(10000, 'reel')).toBe(10000);
+  });
+
+  it('par défaut, le régime est le micro-foncier', () => {
+    expect(calculerRevenuFoncier(15000)).toBe(10500);
   });
 });

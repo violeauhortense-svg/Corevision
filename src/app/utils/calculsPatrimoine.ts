@@ -95,3 +95,14 @@ export function detecterIncoherencesImmobilier(immobilier: PatrimoineItem[]): In
   }
   return out;
 }
+
+/**
+ * Revenu foncier imposable à partir des loyers bruts des biens nus.
+ * - micro-foncier : abattement forfaitaire de 30 % (applicable jusqu'à 15 000 € de loyers bruts)
+ * - réel : les charges réelles ne sont pas connues ici, le montant saisi doit être net de charges
+ *   (le loyer brut est renvoyé tel quel, à compléter dans le formulaire)
+ */
+export function calculerRevenuFoncier(loyersBruts: number, regime: 'micro' | 'reel' = 'micro'): number {
+  if (regime === 'micro') return Math.round(loyersBruts * 0.7);
+  return loyersBruts;
+}
