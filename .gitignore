@@ -12,3 +12,8 @@ dist/
 # depuis le 2026-10-03 (voir pocketbase/start-pocketbase.bat), jamais
 # recréées ici.
 pocketbase/pb_data/
+
+# Secrets et données personnelles : fichiers gardés sur disque, retirés du dépôt
+.env.development
+src/app/imports/
+_tmp_*.json
