@@ -131,8 +131,8 @@ export function CoreVisionAdminDetailModal({ order, onClose, onUpdate }: CoreVis
       if (success) {
         // 2. NOUVEAU : Sauvegarder aussi dans la fiche client
         try {
-          const userId = session?.user?.id || 'default';
-          
+          const userId = 'default';
+
           const clientDetailKey = `client_detail_${userId}_${order.clientId}`;
           const storedClientDetail = localStorage.getItem(clientDetailKey);
           
@@ -1213,19 +1213,19 @@ Fiscalité : ${strat.fiscalite}
                         </div>
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => valider(incoherence.id, session?.user?.id || 'default')}
+                            onClick={() => valider(incoherence.id, 'default')}
                             className="p-2 text-green-600 hover:bg-green-100 rounded-lg transition-colors"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => ignorer(incoherence.id, session?.user?.id || 'default', 'Ignorée depuis la fiche admin')}
+                            onClick={() => ignorer(incoherence.id, 'default', 'Ignorée depuis la fiche admin')}
                             className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => corriger(incoherence.id, session?.user?.id || 'default')}
+                            onClick={() => corriger(incoherence.id, 'default')}
                             className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors"
                           >
                             <Edit className="w-4 h-4" />

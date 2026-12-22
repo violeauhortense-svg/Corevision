@@ -4,7 +4,7 @@ const API_URL = apiBaseUrl;
 
 // Helper to get auth token from session (not localStorage)
 async function getAuthToken(): Promise<string> {
-  return session?.access_token || '';
+  return localStorage.getItem('auth_token') || '';
 }
 
 export const agendaAPI = {
