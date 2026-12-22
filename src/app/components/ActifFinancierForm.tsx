@@ -20,6 +20,7 @@ const SUPPORTS_AVEC_CLAUSE = ['Assurance-vie', 'PER', 'PERCO'];
 
 export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName, initialValues }: ActifFinancierFormProps) {
   const [type, setType] = useState<ActifFinancierType>(initialValues?.type ?? 'Livret A');
+  const [erreur, setErreur] = useState<string | null>(null);
   const [name, setName] = useState<string>(initialValues?.name ?? '');
   const [value, setValue] = useState<number>(initialValues?.value ?? 0);
   const [dateOuverture, setDateOuverture] = useState<string>(initialValues?.dateOuverture ?? '');
@@ -39,18 +40,19 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName, in
     : undefined;
 
   const handleSubmit = () => {
+    setErreur(null);
     if (!name || value <= 0) {
-      alert('Veuillez remplir tous les champs obligatoires');
+      setErreur('Veuillez remplir tous les champs obligatoires');
       return;
     }
 
     if (needsDateOuverture && !dateOuverture) {
-      alert('La date d\'ouverture est obligatoire pour ce type de support');
+      setErreur('La date d\'ouverture est obligatoire pour ce type de support');
       return;
     }
 
     if (needsClauseBeneficiaire && clauseBeneficiaire === 'personnalisée' && !clausePersonnalisee) {
-      alert('Veuillez rédiger la clause bénéficiaire personnalisée');
+      setErreur('Veuillez rédiger la clause bénéficiaire personnalisée');
       return;
     }
 
@@ -222,6 +224,12 @@ export function ActifFinancierForm({ onAdd, onCancel, familyInfo, clientName, in
           clientName={clientName}
           conjointName={conjointName}
         />
+      )}
+
+      {erreur && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          {erreur}
+        </p>
       )}
 
       {/* Boutons d'action */}

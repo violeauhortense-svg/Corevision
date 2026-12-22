@@ -9,6 +9,7 @@ import type { PatrimoineItem } from './types';
 import { PatrimoineProfessionnel } from './PatrimoineProfessionnel';
 import { ActifFinancierForm } from '../ActifFinancierForm';
 import { ActifImmobilierForm } from '../ActifImmobilierForm';
+import { categorieImmobilier, detecterIncoherencesImmobilier } from '../../utils/calculsPatrimoine';
 import { PassifForm } from '../PassifForm';
 import { EcheancierPassif } from './EcheancierPassif';
 import type { ActifFinancier, ActifImmobilier, Passif } from '../../types/client';
@@ -157,8 +158,9 @@ export function PatrimoineTab({
       id: `immo-${Date.now()}`,
       name: actif.name,
       value: actif.valeurActuelle ?? 0,
-      category: actif.type.toLowerCase().replace(/ /g, '_'),
+      category: categorieImmobilier(actif.type),
       type: actif.type,
+      regimeLocation: actif.regimeLocation,
       dateAcquisition: actif.dateAcquisition,
       prixAcquisition: actif.prixAcquisition,
       valeurActuelle: actif.valeurActuelle,
@@ -429,6 +431,29 @@ export function PatrimoineTab({
           </button>
         </div>
       </div>
+
+      {/* Contrôles de cohérence des biens immobiliers (lecture seule) */}
+      {(() => {
+        const incoherences = detecterIncoherencesImmobilier(immobilier);
+        if (incoherences.length === 0) return null;
+        return (
+          <div className="bg-amber-50 border border-amber-300 rounded-lg p-4 space-y-2">
+            <p className="font-semibold text-amber-900">
+              {incoherences.length} point{incoherences.length > 1 ? 's' : ''} à vérifier dans le patrimoine immobilier
+            </p>
+            <ul className="space-y-1">
+              {incoherences.map((inc) => (
+                <li key={inc.id} className="text-sm text-amber-900">
+                  <span className={inc.gravite === 'bloquant' ? 'font-semibold text-red-700' : 'font-medium'}>
+                    {inc.gravite === 'bloquant' ? '● ' : '○ '}{inc.bienNom}
+                  </span>
+                  {' : '}{inc.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
 
       {/* Carte synthèse globale */}
       <div className="bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200 rounded-lg p-6">

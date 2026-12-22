@@ -74,7 +74,6 @@ export function CoreVisionAdminDetailModal({ order, onClose, onUpdate }: CoreVis
   useEffect(() => {
     const detectIncoh = async () => {
       if (order.clientId && bilanData) {
-        console.log('Détection automatique des incohérences...');
         await detecter({ ...order, bilanData });
       }
     };
@@ -118,7 +117,6 @@ export function CoreVisionAdminDetailModal({ order, onClose, onUpdate }: CoreVis
         updatedAt: new Date().toISOString(),
       };
       localStorage.setItem(localOrdersKey, JSON.stringify(localOrders));
-      console.log('Commande mise à jour en local');
     }
 
     return serverUpdateSuccess || orderIndex !== -1;
@@ -142,7 +140,6 @@ export function CoreVisionAdminDetailModal({ order, onClose, onUpdate }: CoreVis
             const clientData = JSON.parse(storedClientDetail);
             clientData.auditCoreVision = audit;
             localStorage.setItem(clientDetailKey, JSON.stringify(clientData));
-            console.log('Audit sauvegardé dans la fiche client');
           }
         } catch (error) {
           console.error('Erreur lors de la sauvegarde dans la fiche client:', error);
@@ -176,7 +173,6 @@ export function CoreVisionAdminDetailModal({ order, onClose, onUpdate }: CoreVis
         clientData = await clientAPI.getById(order.clientId);
       }
 
-      console.log('Données client utilisées pour l\'audit:', clientData);
 
       const response = await fetch(
         `${apiBaseUrl}/audit-patrimonial/generer/${order.clientId}`,
@@ -346,7 +342,6 @@ Fiscalité : ${strat.fiscalite}
     setLoadingRapport(true);
     
     try {
-      console.log('Chargement du rapport structuré pour le client:', order.clientId);
       
       const response = await fetch(
         `${apiBaseUrl}/audit-patrimonial/client/${order.clientId}`,
@@ -365,7 +360,6 @@ Fiscalité : ${strat.fiscalite}
       }
 
       const data = await response.json();
-      console.log('Données reçues:', data);
       
       if (!data.success || !data.audits || data.audits.length === 0) {
         toast.error('Aucun audit trouvé', {
@@ -376,7 +370,6 @@ Fiscalité : ${strat.fiscalite}
 
       // Prendre le dernier audit (le plus récent)
       const dernierAudit = data.audits[0];
-      console.log('Dernier audit:', dernierAudit);
       
       if (!dernierAudit.rapport_structure) {
         toast.error('Rapport non disponible', {
@@ -386,7 +379,6 @@ Fiscalité : ${strat.fiscalite}
       }
 
       const rapport = dernierAudit.rapport_structure;
-      console.log('Rapport structuré chargé:', rapport);
       
       // Formater le rapport en texte pour l'éditeur
       let texte = `RAPPORT PATRIMONIAL STRUCTURÉ\n========================================\n\n`;

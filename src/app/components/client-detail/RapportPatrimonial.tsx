@@ -21,35 +21,27 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
     toast.info('Génération du rapport avancé en 7 étapes IA...');
 
     try {
-      console.log('===== DÉBUT GÉNÉRATION RAPPORT =====');
-      console.log('Client ID:', clientId);
-      console.log('Nom du client:', clientName);
       
       // 1. Récupérer les données complètes du client via ClientService
-      console.log('Récupération des données client via ClientService...');
       const result = await ClientService.getClientById(clientId, true); // forceRefresh pour avoir les dernières données
       
       if (result.error || !result.client) {
         console.error('Erreur ClientService:', result.error);
         
         // Fallback : chercher dans localStorage directement
-        console.log('Fallback : recherche dans localStorage...');
         
         let clientData = null;
         
         // Méthode 1 : Chercher dans les clés clients_*
         const allKeys = Object.keys(localStorage).filter(key => key.startsWith('clients_'));
-        console.log('Clés localStorage trouvées:', allKeys);
         
         for (const key of allKeys) {
           try {
             const storedClients = localStorage.getItem(key);
             if (storedClients) {
               const clients = JSON.parse(storedClients);
-              console.log(`${key}: ${clients.length} client(s)`);
               clientData = clients.find((c: any) => c.id === clientId);
               if (clientData) {
-                console.log(`Client trouvé dans ${key}:`, clientData);
                 break;
               }
             }
@@ -63,7 +55,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
           const clientKeys = Object.keys(localStorage).filter(key => 
             key.startsWith('client_data_') || key.includes(clientId)
           );
-          console.log('Recherche backup dans:', clientKeys);
           
           for (const key of clientKeys) {
             try {
@@ -72,7 +63,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
                 const parsed = JSON.parse(data);
                 if (parsed.id === clientId || key.includes(clientId)) {
                   clientData = parsed;
-                  console.log(`Client trouvé via backup dans ${key}`);
                   break;
                 }
               }
@@ -85,7 +75,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
         // Méthode 3 : Créer un client minimal depuis le contexte
         if (!clientData) {
           console.warn('Client introuvable - Création d\'un profil minimal');
-          console.log('DEBUG - Toutes les clés localStorage:', Object.keys(localStorage));
           
           // Essayer de récupérer depuis le contexte parent si disponible
           clientData = {
@@ -101,14 +90,11 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
             objectifs: ['Optimisation fiscale', 'Préparation retraite']
           };
           
-          console.log('Profil minimal créé:', clientData);
         }
         
-        console.log('Client récupéré via fallback localStorage');
         
         // 2. Envoyer les données au backend via POST
         const url = `${apiBaseUrl}/rapport-patrimonial`;
-        console.log('URL appelée:', url);
         console.log('Envoi des données client:', {
           clientId,
           hasClientData: !!clientData,
@@ -127,8 +113,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
           })
         });
 
-        console.log('Réponse status:', response.status);
-        console.log('Réponse headers:', Object.fromEntries(response.headers.entries()));
         
         if (!response.ok) {
           const errorText = await response.text();
@@ -145,8 +129,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
         }
 
         const data = await response.json();
-        console.log('Rapport reçu:', data);
-        console.log('Analyse avancée présente:', !!data.analyse_avancee);
 
         setRapport(data);
         setRapportModifie(JSON.parse(JSON.stringify(data))); // Deep copy
@@ -155,11 +137,9 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
         
       } else {
         // Client récupéré via ClientService
-        console.log('Client récupéré via ClientService:', result.client);
         
         // 2. Envoyer les données au backend via POST
         const url = `${apiBaseUrl}/rapport-patrimonial`;
-        console.log('URL appelée:', url);
         console.log('Envoi des données client:', {
           clientId,
           hasClientData: !!result.client,
@@ -178,8 +158,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
           })
         });
 
-        console.log('Réponse status:', response.status);
-        console.log('Réponse headers:', Object.fromEntries(response.headers.entries()));
         
         if (!response.ok) {
           const errorText = await response.text();
@@ -196,8 +174,6 @@ export function RapportPatrimonial({ clientId, clientName }: RapportPatrimonialP
         }
 
         const data = await response.json();
-        console.log('Rapport reçu:', data);
-        console.log('Analyse avancée présente:', !!data.analyse_avancee);
 
         setRapport(data);
         setRapportModifie(JSON.parse(JSON.stringify(data))); // Deep copy

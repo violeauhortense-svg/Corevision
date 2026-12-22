@@ -161,10 +161,6 @@ export async function auditAndCleanupOrphanedData(): Promise<{ success: boolean;
  */
 export function displayAuditReport(summary: any): void {
   console.group('📊 Rapport d\'audit');
-  console.log('Clients vérifiés:', summary.totalClientsChecked);
-  console.log('Tâches orphelines supprimées:', summary.orphanedTasksRemoved);
-  console.log('Documents orphelins supprimés:', summary.orphanedDocumentsRemoved);
-  console.log('Entrées localStorage orphelines supprimées:', summary.orphanedEntriesRemovedFromStorage);
   if (summary.errors.length > 0) {
     console.warn('Erreurs rencontrées:', summary.errors);
   }

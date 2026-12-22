@@ -145,7 +145,6 @@ export function clearTasks(userId: string): void {
  * Obtenir un résumé des données stockées
  */
 export function getDataSummary(userId?: string): void {
-  console.log('================================');
   
   if (userId) {
     // Résumé pour un utilisateur spécifique
@@ -155,7 +154,6 @@ export function getDataSummary(userId?: string): void {
     const clients = localStorage.getItem(clientsKey);
     const tasks = localStorage.getItem(tasksKey);
     
-    console.log(`Clients (${clientsKey}):`, clients ? JSON.parse(clients).length : 0);
   } else {
     // Résumé complet
     const allKeys: string[] = [];
@@ -170,17 +168,12 @@ export function getDataSummary(userId?: string): void {
       key.startsWith('documents_')
     );
     
-    console.log(`Total de clés: ${localStorage.length}`);
-    console.log(`Clés de l'application: ${appKeys.length}`);
-    console.log('Détail:');
     appKeys.forEach(key => {
       const data = localStorage.getItem(key);
       const count = data ? JSON.parse(data).length : 0;
-      console.log(`  - ${key}: ${count} éléments`);
     });
   }
   
-  console.log('================================');
 }
 
 // Exposer les fonctions dans window pour un accès facile depuis la console

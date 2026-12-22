@@ -12,6 +12,7 @@ interface PassifFormProps {
 
 export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }: PassifFormProps) {
   const [name, setName] = useState<string>(initialValues?.name ?? '');
+  const [erreur, setErreur] = useState<string | null>(null);
   const [type, setType] = useState<'immobilier' | 'lld' | 'consommation' | 'pension_alimentaire'>(initialValues?.typePassif ?? initialValues?.category ?? 'immobilier');
   const [linkedActifId, setLinkedActifId] = useState<string>(initialValues?.linkedActifId ?? '');
   const [capitalInitial, setCapitalInitial] = useState<number>(initialValues?.capitalInitial ?? 0);
@@ -51,8 +52,9 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }
   }, [capitalInitial, tauxEmprunt, dateDebut, nombreEcheances, modeAmortissement, type]);
 
   const handleSubmit = () => {
+    setErreur(null);
     if (!name || capitalInitial <= 0 || !dateDebut || nombreEcheances <= 0) {
-      alert('Veuillez remplir tous les champs obligatoires');
+      setErreur('Veuillez remplir tous les champs obligatoires');
       return;
     }
 
@@ -263,6 +265,12 @@ export function PassifForm({ actifsImmobiliers, onAdd, onCancel, initialValues }
             </div>
           </div>
         </div>
+      )}
+
+      {erreur && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          {erreur}
+        </p>
       )}
 
       {/* Boutons d'action */}

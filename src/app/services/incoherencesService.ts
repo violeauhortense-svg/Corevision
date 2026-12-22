@@ -216,7 +216,6 @@ class IncoherencesServiceClass {
       }
 
       const data = await response.json();
-      console.log(`Incohérence validée: ${incoherenceId}`);
       return { rapport: data.rapport, error: null };
     } catch (error) {
       console.error('Erreur validation:', error);
@@ -260,7 +259,6 @@ class IncoherencesServiceClass {
       }
 
       const data = await response.json();
-      console.log(`Incohérence ignorée: ${incoherenceId}`);
       return { rapport: data.rapport, error: null };
     } catch (error) {
       console.error('Erreur ignore:', error);
@@ -304,7 +302,6 @@ class IncoherencesServiceClass {
       }
 
       const data = await response.json();
-      console.log(`Incohérence corrigée: ${incoherenceId}`);
       return { rapport: data.rapport, error: null };
     } catch (error) {
       console.error('Erreur correction:', error);

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "chmod +x node_modules/.bin/* 2>/dev/null || true && vite build",
     "dev": "vite",
-    "lint:domains": "node scripts/check-domains.js"
+    "lint:domains": "node scripts/check-domains.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "@emotion/styled": "11.14.1",
@@ -80,6 +81,7 @@
     "eslint-plugin-react": "^7.37.5",
     "tailwindcss": "4.1.12",
     "typescript": "^7.0.2",
-    "vite": "6.3.5"
+    "vite": "6.3.5",
+    "vitest": "^3.2.7"
   }
 }

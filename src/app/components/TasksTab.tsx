@@ -411,7 +411,6 @@ export function TasksTab({ clientId, auditRecommendations = [], onUpdateAuditRec
         const isProtected = ['Suivi CSP', 'Arbitrage'].includes(status);
         const color = getStatusColor(status);
 
-        console.log(`   ${status}: blockState=${blockState}, tasks=${tasks.length}`);
 
         // Protection CSP - il n'existait auparavant aucun moyen dans
         // l'interface de lever ce verrou une fois le CSP réellement signé,

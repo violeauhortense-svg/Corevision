@@ -93,15 +93,15 @@ export interface ActifFinancier {
 }
 
 // Types pour Actifs Immobiliers
-export type ActifImmobilierType = 
+// Libellés tels qu'enregistrés en base (ce sont ceux du formulaire)
+export type ActifImmobilierType =
   | 'Résidence principale'
   | 'Résidence secondaire'
-  | 'Locatif nu'
-  | 'Locatif meublé'
-  | 'LMNP'
-  | 'SCI'
+  | 'Location nue'
+  | 'Location meublée'
   | 'SCPI'
-  | 'Terrain';
+  | 'Terrain'
+  | 'Autres';
 
 export type RegimeFiscal = 'micro' | 'réel';
 
@@ -118,6 +118,7 @@ export interface ActifImmobilier {
   valeurActuelle?: number;
   loyerMensuel?: number;
   loyerAnnuel?: number;
+  regimeLocation?: 'micro' | 'reel'; // Loyers meublés : micro ou réel
   modeOccupation?: 'acquis' | 'location'; // Résidence principale : bien acquis ou loué
   loyerPaye?: number; // Résidence principale louée : loyer annuel payé (charge, pas un revenu)
   autresPrecision?: string;

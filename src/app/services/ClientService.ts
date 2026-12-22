@@ -102,14 +102,12 @@ class ClientServiceClass {
     if (!forceRefresh) {
       const cached = getCached<Client[]>(cacheKey);
       if (cached) {
-        console.log(`Clients charges depuis le cache (${cached.length})`);
         return { clients: cached, error: null, fromCache: true };
       }
     }
 
     try {
       const clients = await clientAPI.getAll();
-      console.log(`Clients charges depuis le serveur: ${clients.length}`);
       setCache(cacheKey, clients);
       return { clients, error: null, fromCache: false };
     } catch (err) {
@@ -173,7 +171,6 @@ class ClientServiceClass {
 
       // L'API peut renvoyer { client } ou directement l'objet
       const newClient: Client = result.client ?? result;
-      console.log('Client cree sur le serveur:', newClient.id);
 
       // Invalider le cache de la liste
       removeCache('all_clients');
@@ -196,7 +193,6 @@ class ClientServiceClass {
     try {
       const result = await clientAPI.update(clientId, updates);
       const updatedClient: Client = result.client ?? result;
-      console.log('Client mis a jour sur le serveur:', clientId);
 
       // Invalider les caches
       removeCache('all_clients');
@@ -228,7 +224,6 @@ class ClientServiceClass {
 
       // 2️⃣ Supprimer le client du serveur
       await clientAPI.delete(clientId);
-      console.log('Client supprime du serveur:', clientId);
 
       // 3️⃣ Invalider les caches
       removeCache('all_clients');
@@ -249,7 +244,6 @@ class ClientServiceClass {
     Object.keys(localStorage)
       .filter(k => k.startsWith('cv_cache:'))
       .forEach(k => localStorage.removeItem(k));
-    console.log('Cache ClientService vide');
   }
 }
 

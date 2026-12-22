@@ -139,7 +139,6 @@ class CoreVisionServiceClass {
       });
 
       const duration = performance.now() - startTime;
-      console.log(`API ${options.method || 'GET'} ${endpoint}: ${response.status} (${Math.round(duration)}ms)`);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -168,28 +167,23 @@ class CoreVisionServiceClass {
     error: string | null;
     fromCache: boolean;
   }> {
-    console.log('CoreVisionService.getAllOrders - forceRefresh:', forceRefresh);
     const cacheKey = 'all_orders';
 
     if (!forceRefresh) {
       const cached = this.cache.get<CoreVisionOrder[]>(cacheKey);
       if (cached) {
-        console.log('Chargement depuis le cache:', cached.length, 'commandes');
         return { orders: cached, error: null, fromCache: true };
       }
     }
 
     const requestKey = cacheKey;
     if (this.pendingRequests.has(requestKey)) {
-      console.log('Requête déjà en cours, attente...');
       return this.pendingRequests.get(requestKey)!;
     }
 
     const promise = (async () => {
-      console.log('Appel API: /corevision/orders');
       const { data, error } = await this.fetchAPI<{ orders: CoreVisionOrder[]; count: number }>('/corevision/orders');
 
-      console.log('Réponse API:', { data, error });
 
       if (error || !data) {
         // Fallback vers localStorage si API échoue
@@ -197,14 +191,12 @@ class CoreVisionServiceClass {
         const local = localStorage.getItem(localKey);
         if (local) {
           const localOrders = JSON.parse(local);
-          console.log('Fallback localStorage:', localOrders.length, 'commandes');
           return { orders: localOrders, error: null, fromCache: true };
         }
         console.error('Aucune commande trouvée (ni API ni localStorage)');
         return { orders: [], error: error || 'Erreur inconnue', fromCache: false };
       }
 
-      console.log('Commandes récupérées depuis l\'API:', data.orders.length);
       this.cache.set(cacheKey, data.orders);
 
       return { orders: data.orders, error: null, fromCache: false };

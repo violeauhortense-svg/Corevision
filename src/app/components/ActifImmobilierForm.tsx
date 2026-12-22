@@ -19,13 +19,16 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
   const [dateAcquisition, setDateAcquisition] = useState<string>(initialValues?.dateAcquisition ?? '');
   const [prixAcquisition, setPrixAcquisition] = useState<number>(initialValues?.prixAcquisition ?? 0);
   const [valeurActuelle, setValeurActuelle] = useState<number>(initialValues?.valeurActuelle ?? initialValues?.value ?? 0);
-  const [regimeFiscal, setRegimeFiscal] = useState<RegimeFiscal>(initialValues?.regimeFiscal === 'réel' ? 'réel' : 'micro');
+  const [regimeFiscal, setRegimeFiscal] = useState<RegimeFiscal>(
+    initialValues?.regimeLocation === 'reel' ? 'réel' : 'micro'
+  );
   const [autresPrecision, setAutresPrecision] = useState<string>(initialValues?.autresPrecision ?? '');
   const [loyerAnnuel, setLoyerAnnuel] = useState<number>(initialValues?.loyerAnnuel ?? 0);
 
   // 🏠 Résidence principale : acquise ou louée
   const [modeOccupation, setModeOccupation] = useState<'acquis' | 'location'>(initialValues?.modeOccupation ?? 'acquis');
   const [loyerPaye, setLoyerPaye] = useState<number>(initialValues?.loyerPaye ?? 0);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   // 🆕 Champs pour la détention des biens
   const [proprietaire, setProprietaire] = useState<'client' | 'conjoint' | 'indivision'>(initialValues?.proprietaire ?? 'client');
@@ -47,18 +50,19 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
     : undefined;
 
   const handleSubmit = () => {
+    setErreur(null);
     if (isRPLouee) {
       if (!name || loyerPaye <= 0) {
-        alert('Veuillez renseigner le nom et le montant du loyer');
+        setErreur('Veuillez renseigner le nom et le montant du loyer');
         return;
       }
     } else if (!name || !dateAcquisition || prixAcquisition <= 0 || valeurActuelle <= 0) {
-      alert('Veuillez remplir tous les champs obligatoires');
+      setErreur('Veuillez remplir tous les champs obligatoires');
       return;
     }
 
     if (needsAutresPrecision && !autresPrecision) {
-      alert('Veuillez préciser le type d\'actif immobilier');
+      setErreur('Veuillez préciser le type d\'actif immobilier');
       return;
     }
 
@@ -80,7 +84,8 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
       prixAcquisition,
       valeurActuelle,
       ...(isResidencePrincipale && { modeOccupation }),
-      ...(needsRegimeFiscal && { regimeFiscal }),
+      // Micro / réel des loyers meublés : stocké à part du dispositif fiscal
+      ...(needsRegimeFiscal && { regimeLocation: regimeFiscal === 'micro' ? 'micro' : 'reel' }),
       ...(needsAutresPrecision && { autresPrecision }),
       ...(needsLoyerAnnuel && { loyerAnnuel }),
 
@@ -319,6 +324,12 @@ export function ActifImmobilierForm({ onAdd, onCancel, familyInfo, clientName, i
             />
           )}
         </>
+      )}
+
+      {erreur && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          {erreur}
+        </p>
       )}
 
       {/* Boutons d'action */}

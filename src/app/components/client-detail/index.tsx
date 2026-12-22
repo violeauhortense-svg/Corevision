@@ -3,6 +3,7 @@ import { clientAPI } from '../../services/api';
 import { toast } from 'sonner';
 import { BarChart3, Lightbulb, X } from 'lucide-react';
 import { useClientData } from '../../hooks/useClientData';
+import { totauxLoyers } from '../../utils/calculsPatrimoine';
 
 // Import des composants modulaires
 import { ClientHeader } from './ClientHeader';
@@ -55,17 +56,9 @@ export function ClientDetailView({ clientId, onBack, onDelete }: ClientDetailPro
   } = useClientData(clientId);
 
 
-  const totalLoyersNus = useMemo(() => {
-    return state.immobilier
-      .filter(i => i.regimeLocation === undefined || i.regimeLocation === 'reel')
-      .reduce((sum, i) => sum + (i.loyerAnnuel || 0), 0);
-  }, [state.immobilier]);
-
-  const totalLoyersMeubles = useMemo(() => {
-    return state.immobilier
-      .filter(i => i.regimeLocation === 'micro')
-      .reduce((sum, i) => sum + (i.loyerAnnuel || 0), 0);
-  }, [state.immobilier]);
+  const totauxLoyersBiens = useMemo(() => totauxLoyers(state.immobilier), [state.immobilier]);
+  const totalLoyersNus = totauxLoyersBiens.nus;
+  const totalLoyersMeubles = totauxLoyersBiens.meubles;
 
   const patrimoineNet = useMemo(() => {
     return state.actifsFinanciers.reduce((sum, a) => sum + a.value, 0) +
